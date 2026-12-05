@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promoția 2027 · Biroul Bazelor de Date</title>
+<meta name="description" content="Informatică, clasa a IX-a: Baze de date în formă de liste – creare, sortare, selectare, integrare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+<!--
+ ╔══════════════════════════════════════════════════════════════════╗
+ ║  SETĂRI PENTRU PROFESOR: căutați mai jos „CONFIG” și înlocuiți   ║
+ ║  linkurile fiecărei grupe (formular + BD) cu cele din jurnalul    ║
+ ║  scriptului Apps Script. Navigare: ← → pași, Esc = Centrul de      ║
+ ║  comandă, T = cronometru pornit/oprit.                             ║
+ ╚══════════════════════════════════════════════════════════════════╝
+-->
+<style>
+:root{
+ --bg:#05070f;--bg2:#0a1022;--panel:rgba(14,22,46,.62);--panel2:rgba(20,32,64,.7);--line:rgba(94,242,255,.18);
+ --ink:#e6f1ff;--muted:#8ea3c4;--c1:#5ef2ff;--c2:#ff4fd8;--c3:#9dff6a;--amber:#ffc857;--bad:#ff5c7a;--ok:#5dffa8;
+ --acc:var(--c1);--glow:0 0 18px rgba(94,242,255,.35);
+ --fh:"Orbitron",system-ui,sans-serif;--fb:"Manrope","Segoe UI",system-ui,sans-serif;--fm:"JetBrains Mono",Consolas,monospace
+}
+body.light{--bg:#eef3fa;--bg2:#dfe8f5;--panel:rgba(255,255,255,.92);--panel2:#fff;--line:rgba(20,60,120,.18);--ink:#0b1a2e;--muted:#4c5f7a;--c1:#007a99;--c2:#b0168f;--c3:#2f8a00;--amber:#b36b00;--bad:#c0163d;--ok:#08844a;--glow:none}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1200px 700px at 80% -10%,rgba(255,79,216,.10),transparent 60%),radial-gradient(1000px 600px at -10% 110%,rgba(94,242,255,.10),transparent 60%),var(--bg);color:var(--ink);font-family:var(--fb);font-size:18px;line-height:1.5;overflow-x:hidden}
+#net{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+body.light #net{opacity:.25}
+.grid-ov{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);opacity:.35}
+a{color:var(--acc)}
+/* top bar */
+#top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 20px;background:linear-gradient(180deg,rgba(5,7,15,.92),rgba(5,7,15,.7));backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body.light #top{background:rgba(255,255,255,.9)}
+.logo{font-family:var(--fh);font-weight:900;letter-spacing:2px;font-size:17px;cursor:pointer;white-space:nowrap}
+.logo b{color:var(--c1);text-shadow:var(--glow)}
+.logo small{display:block;font-family:var(--fm);font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:400}
+.sp{flex:1}
+.chip{font-family:var(--fm);font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+select.chip{appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select.chip option{background:#0a1022;color:#e6f1ff}
+#timer{font-family:var(--fm);font-weight:700;font-size:18px;min-width:118px;text-align:center}
+#timer.warn{border-color:var(--bad);color:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+main{position:relative;z-index:1}
+/* home */
+.home{max-width:1240px;margin:0 auto;padding:46px 22px 60px}
+.kicker{font-family:var(--fm);color:var(--acc);letter-spacing:3px;font-size:13px;text-transform:uppercase}
+.hero h1{font-family:var(--fh);font-size:clamp(38px,6vw,78px);line-height:1;margin:10px 0 12px;letter-spacing:2px;position:relative}
+.hero h1 .g{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(94,242,255,.25))}
+.glitch{position:relative;display:inline-block}
+.glitch:hover{animation:gl .3s steps(2) 2}
+@keyframes gl{0%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}100%{transform:none}}
+.hero p{color:var(--muted);max-width:760px;font-size:19px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:24px 0 34px}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 18px;min-width:150px}
+.stat b{font-family:var(--fh);font-size:28px;color:var(--acc);display:block}
+.stat span{font-size:13px;color:var(--muted);font-family:var(--fm)}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.mcard{position:relative;border-radius:20px;padding:24px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);cursor:pointer;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.mcard:before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,var(--mc),transparent 40%,transparent 60%,var(--mc));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.7}
+.mcard:hover{transform:translateY(-6px);box-shadow:0 20px 50px -20px var(--mc)}
+.mcard .code{font-family:var(--fm);font-size:13px;color:var(--mc);letter-spacing:2px}
+.mcard h2{font-family:var(--fh);font-size:30px;margin:8px 0 4px;letter-spacing:1px}
+.mcard .ic{position:absolute;right:18px;top:14px;font-size:54px;opacity:.85;filter:drop-shadow(0 0 14px var(--mc))}
+.mcard p{color:var(--muted);margin:6px 0 14px;font-size:16px}
+.mcard .meta{display:flex;gap:8px;flex-wrap:wrap}
+.tagx{font-family:var(--fm);font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted)}
+.mcard .go{margin-top:16px;font-family:var(--fh);font-size:14px;letter-spacing:2px;color:var(--mc)}
+.panelrow{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:26px}
+@media(max-width:900px){.panelrow{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;backdrop-filter:blur(8px)}
+.box h3{font-family:var(--fh);font-size:16px;letter-spacing:2px;margin:0 0 12px;color:var(--acc)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.lnk{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-decoration:none;font-weight:600}
+.lnk:hover{border-color:var(--acc);box-shadow:var(--glow)}
+.lnk.off{opacity:.45;pointer-events:none}
+.lnk i{font-style:normal;font-size:22px}
+/* lesson layout */
+.lesson{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 62px)}
+@media(max-width:900px){.lesson{grid-template-columns:1fr}.rail{display:none}}
+.rail{border-right:1px solid var(--line);padding:22px 14px;background:rgba(5,7,15,.35);position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+body.light .rail{background:rgba(255,255,255,.55)}
+.rail .lt{font-family:var(--fh);font-size:20px;color:var(--acc);letter-spacing:1px}
+.rail .ls{font-family:var(--fm);font-size:12px;color:var(--muted);margin-bottom:16px}
+.step{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:15px;color:var(--muted);border:1px solid transparent}
+.step .n{font-family:var(--fm);font-size:12px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.step.on{color:var(--ink);background:var(--panel);border-color:var(--line)}
+.step.on .n{background:var(--acc);color:#001;border-color:var(--acc);box-shadow:var(--glow)}
+.step.done .n{border-color:var(--acc);color:var(--acc)}
+.phase{font-family:var(--fm);font-size:11px;letter-spacing:2px;color:var(--muted);margin:14px 10px 4px;text-transform:uppercase}
+.stage{padding:30px clamp(16px,3vw,44px) 90px;max-width:1240px;width:100%}
+.stage h2.tt{font-family:var(--fh);font-size:clamp(26px,3vw,38px);margin:6px 0 6px;letter-spacing:1px}
+.lead{color:var(--muted);margin:0 0 20px;font-size:19px}
+.badge{display:inline-flex;gap:8px;font-family:var(--fm);font-size:12px;letter-spacing:2px;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:3px 10px;text-transform:uppercase}
+.navb{position:fixed;right:24px;bottom:20px;z-index:40;display:flex;gap:10px}
+.btn{font-family:var(--fb);font-weight:800;font-size:16px;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:12px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn:hover{background:var(--acc);color:#001;box-shadow:var(--glow)}
+.btn.fill{background:var(--acc);color:#001}
+.btn.sm{font-size:14px;padding:7px 12px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.note{font-size:15px;color:var(--muted)}
+kbd{font-family:var(--fm);font-size:14px;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;background:var(--panel2)}
+code{font-family:var(--fm);font-size:15px;background:var(--panel2);border:1px solid var(--line);padding:3px 8px;border-radius:6px;display:inline-block;word-break:break-all}
+/* terminal message */
+.term{background:rgba(2,6,14,.85);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(94,242,255,.4)}
+body.light .term{background:#0b1a2e;color:#e6f1ff}
+.term .bar{display:flex;gap:7px;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(94,242,255,.18);font-family:var(--fm);font-size:13px;color:#8ea3c4}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#ff5c7a;display:inline-block}.term .bar i:nth-child(2){background:#ffc857}.term .bar i:nth-child(3){background:#5dffa8}
+.term pre{margin:0;padding:22px 26px;font-family:var(--fm);font-size:clamp(16px,1.6vw,20px);white-space:pre-wrap;min-height:260px;color:#e6f1ff}
+.term pre .cur{display:inline-block;width:10px;height:1.1em;background:#5ef2ff;vertical-align:-3px;animation:blink 1s infinite}
+.incoming{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0}
+.orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--acc) 30%,transparent 70%);box-shadow:0 0 60px var(--acc),inset 0 0 40px rgba(255,255,255,.3);cursor:pointer;animation:pul 1.6s infinite;display:flex;align-items:center;justify-content:center;font-size:56px}
+@keyframes pul{50%{transform:scale(1.07);box-shadow:0 0 90px var(--acc)}}
+/* flip */
+.flip{perspective:900px;height:170px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;border:1px solid var(--line);background:var(--panel)}
+.face .e{font-size:46px}
+.face.front{font-weight:800;font-size:19px}
+.face.back{transform:rotateY(180deg);font-size:16px}
+.face.y{border-color:var(--ok);box-shadow:inset 0 0 30px rgba(93,255,168,.15)}
+.face.n{border-color:var(--bad);box-shadow:inset 0 0 30px rgba(255,92,122,.15)}
+.face b{font-family:var(--fh);font-size:20px;margin-bottom:6px}
+.face.y b{color:var(--ok)}.face.n b{color:var(--bad)}
+/* data table */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th{position:relative;background:linear-gradient(180deg,rgba(94,242,255,.18),rgba(94,242,255,.06));color:var(--ink);text-align:left;font-weight:800;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13.5px}
+body.light .tbl th{background:#dfeefb}
+.tbl td{padding:6px 8px;border-bottom:1px solid rgba(94,242,255,.07)}
+.tbl tr:hover td{background:rgba(94,242,255,.05)}
+.tbl td.hl,.tbl th.hl{background:rgba(255,200,87,.28)!important;color:var(--ink)}
+.tbl td.cell{background:rgba(94,242,255,.35)!important;outline:2px solid var(--c1)}
+.tbl .clk th,.tbl .clk td{cursor:pointer}
+.info{border-left:3px solid var(--acc);background:var(--panel);border-radius:10px;padding:12px 16px;min-height:56px;margin-top:12px}
+.chal{margin-top:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.fb{font-weight:800}
+/* excel-like dialog */
+.xl{background:#f3f3f3;color:#111;border-radius:8px;border:1px solid #888;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);max-width:660px}
+.xl .t{background:#fff;padding:7px 12px;border-bottom:1px solid #ccc;border-radius:8px 8px 0 0;display:flex;justify-content:space-between}
+.xl .b{padding:12px;display:flex;gap:12px}
+.xl .f{flex:1}
+.xl .r{display:flex;align-items:center;margin-bottom:5px}
+.xl .r label{width:150px;text-align:right;padding-right:8px}
+.xl input,.xl select{flex:1;padding:3px 6px;border:1px solid #999;font-size:14px;background:#fff;color:#111}
+.xl .bs{display:flex;flex-direction:column;gap:6px;width:160px}
+.xl button{padding:5px 8px;border:1px solid #888;background:#fdfdfd;border-radius:3px;cursor:pointer;font-size:13px;color:#111}
+.xl button:hover{background:#dbeaff}
+.xl button.act{background:#cfe3ff;border-color:#2b6cb0}
+.lvl{display:grid;grid-template-columns:70px 1fr 1fr 34px;gap:8px;align-items:center;margin-bottom:6px}
+/* checklist */
+.check{list-style:none;padding:0;margin:0}
+.check li{padding:10px 12px 10px 44px;position:relative;border-radius:10px;cursor:pointer;margin-bottom:6px;border:1px solid var(--line);background:var(--panel2)}
+.check li:before{content:"";position:absolute;left:14px;top:13px;width:18px;height:18px;border:2px solid var(--acc);border-radius:5px}
+.check li.ok{opacity:.65}
+.check li.ok:before{background:var(--acc);box-shadow:var(--glow)}
+.check li.ok:after{content:"✓";position:absolute;left:18px;top:8px;color:#001;font-weight:900}
+.vt .btn.on{background:var(--acc);color:#001}
+.big{font-family:var(--fh);font-size:clamp(56px,8vw,96px);text-align:center;color:var(--acc);text-shadow:var(--glow)}
+/* dept */
+.dept{border-radius:18px;padding:18px;cursor:pointer;position:relative;background:var(--panel);border:1px solid var(--line);overflow:hidden;min-height:150px;transition:transform .2s}
+.dept:before{content:"";position:absolute;inset:0;background:radial-gradient(400px 160px at 0 0,var(--dc),transparent 70%);opacity:.25}
+.dept:hover{transform:translateY(-4px)}
+.dept>*{position:relative}
+.dept .ico{font-size:38px}
+.dept h3{margin:4px 0;font-family:var(--fh);font-size:17px;letter-spacing:1px;color:var(--dc)}
+.dept .task{display:none;font-size:15.5px;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.dept.open .task{display:block}
+.dept .done{position:absolute;top:12px;right:12px;font-size:12px;font-family:var(--fm);border:1px solid var(--dc);color:var(--dc);background:transparent;border-radius:8px;padding:3px 8px;cursor:pointer}
+/* quiz */
+.q{margin-bottom:14px}
+.q .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.q .opts button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:16px;cursor:pointer;font-family:var(--fb)}
+.q .opts button:hover{border-color:var(--acc)}
+.q .opts button.ok{border-color:var(--ok);background:rgba(93,255,168,.15)}
+.q .opts button.no{border-color:var(--bad);background:rgba(255,92,122,.15)}
+.score{font-family:var(--fh);font-size:24px;color:var(--acc)}
+/* manual sort cards */
+.cards{display:flex;flex-direction:column;gap:8px;max-width:440px}
+.ncard{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);cursor:grab;font-weight:800;font-size:19px;user-select:none}
+.ncard .h{font-family:var(--fm);color:var(--muted);font-size:14px}
+.ncard .ar{margin-left:auto;display:flex;gap:4px}
+.ncard .ar button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:6px;cursor:pointer;width:30px;height:28px}
+.ncard.ghost{opacity:.3}
+.ncard.good{border-color:var(--ok)}
+/* filter popup */
+.fpop{position:absolute;z-index:30;top:100%;left:0;min-width:270px;background:#fff;color:#111;border:1px solid #888;border-radius:6px;box-shadow:0 20px 40px rgba(0,0,0,.45);padding:10px;font-family:"Segoe UI",Arial;font-size:13.5px;font-weight:400;white-space:normal}
+.fpop h5{margin:8px 0 4px;font-size:13px}
+.fpop .vals{max-height:160px;overflow:auto;border:1px solid #ccc;padding:4px}
+.fpop label{display:block}
+.fpop select,.fpop input{font-size:13px;padding:2px 4px;margin:2px 0}
+.fpop button{margin-top:8px;padding:4px 10px;border:1px solid #888;background:#f5f5f5;border-radius:3px;cursor:pointer}
+.fbtn{margin-left:6px;font-size:11px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:4px;cursor:pointer;padding:0 5px}
+.fbtn.act{background:var(--acc);color:#001}
+.status{font-family:var(--fm);font-size:14px;margin-top:8px;color:var(--acc)}
+/* sieve */
+.sieve{position:relative;height:330px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.sieve .net{position:absolute;left:0;right:0;top:150px;height:6px;background:repeating-linear-gradient(90deg,var(--acc) 0 14px,transparent 14px 22px);box-shadow:var(--glow)}
+.chipr{position:absolute;padding:4px 9px;border-radius:8px;font-size:13px;font-weight:800;background:var(--panel2);border:1px solid var(--line);transition:top 1s cubic-bezier(.5,0,.5,1.3),left .6s,opacity .6s;white-space:nowrap}
+.chipr.pass{border-color:var(--ok);color:var(--ok)}
+.chipr.stop{opacity:.35}
+/* ceremony */
+.cer{position:relative;height:440px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(circle at center,rgba(94,242,255,.12),transparent 60%),var(--panel);overflow:hidden}
+.cer .node{position:absolute;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;border:2px solid var(--nc);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,7,15,.7);box-shadow:0 0 25px var(--nc);transition:left 1.6s cubic-bezier(.6,-0.3,.3,1.3),top 1.6s cubic-bezier(.6,-0.3,.3,1.3),transform 1.6s,opacity 1.6s;font-family:var(--fh)}
+body.light .cer .node{background:#fff}
+.cer .node b{font-size:20px}
+.cer .node input{width:56px;text-align:center;font-family:var(--fm);font-size:16px;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:6px}
+.cer .core{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px dashed var(--line);transition:all 1s}
+.cer .core.on{border:2px solid var(--c3);box-shadow:0 0 80px var(--c3),inset 0 0 40px rgba(157,255,106,.3)}
+.cer .core b{font-family:var(--fh);font-size:46px;color:var(--c3)}
+.cer svg{position:absolute;inset:0;width:100%;height:100%}
+/* certificate */
+.cert{max-width:820px;margin:0 auto;border-radius:20px;padding:40px;text-align:center;background:linear-gradient(135deg,rgba(94,242,255,.12),rgba(255,79,216,.12)),var(--panel);border:2px solid var(--c1);box-shadow:0 0 60px -10px var(--c1)}
+.cert h3{font-family:var(--fh);font-size:34px;margin:8px 0;letter-spacing:2px}
+.cert .nm{font-family:var(--fh);font-size:40px;color:var(--c1);margin:16px 0;min-height:50px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+@media print{body *{visibility:hidden}#certP,#certP *{visibility:visible}#certP{position:fixed;left:0;top:0;width:100%;border:3px solid #000;box-shadow:none;color:#000;background:#fff}}
+body.locked #top,body.locked main,body.locked footer,body.locked .navb{filter:blur(6px);pointer-events:none;user-select:none}
+#lock{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(94,242,255,.10),rgba(5,7,15,.94) 60%);transition:opacity .6s,transform .6s}
+body.light #lock{background:radial-gradient(circle at 50% 40%,rgba(0,122,153,.12),rgba(238,243,250,.96) 60%)}
+#lock.gone{opacity:0;transform:scale(1.08);pointer-events:none}
+.lk-rings{position:absolute;width:560px;height:560px;pointer-events:none}
+.lk-rings i{position:absolute;inset:0;border-radius:50%;border:1px solid var(--c1);opacity:.25;animation:spin 18s linear infinite}
+.lk-rings i:nth-child(2){inset:50px;border-style:dashed;border-color:var(--c2);animation-duration:26s;animation-direction:reverse}
+.lk-rings i:nth-child(3){inset:110px;border-color:var(--c3);opacity:.18;animation-duration:12s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lk-box{position:relative;text-align:center;padding:34px 38px;border-radius:22px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 30px 80px -30px var(--c1);max-width:560px;width:calc(100% - 32px)}
+.lk-t{font-family:var(--fh);font-size:clamp(34px,6vw,56px);margin:10px 0 6px;letter-spacing:2px}
+.lk-t .g{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lk-p{color:var(--muted);margin:0 0 18px}
+.lk-row{display:flex;gap:10px}
+#lk-in{flex:1;min-width:0;font-family:var(--fm);font-size:24px;letter-spacing:3px;text-transform:uppercase;text-align:center;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);outline:none}
+#lk-in:focus{border-color:var(--c1);box-shadow:var(--glow)}
+#lk-eye{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:0 12px;cursor:pointer;font-size:18px}
+#lk-go{font-family:var(--fh);font-size:16px;letter-spacing:2px;padding:0 20px;border-radius:12px;border:1px solid var(--c1);background:var(--c1);color:#001;cursor:pointer}
+.lk-msg{font-family:var(--fm);font-size:14px;color:var(--muted);margin-top:14px;min-height:20px}
+.lk-msg.ok{color:var(--ok)}.lk-msg.bad{color:var(--bad)}
+.shake{animation:shk .45s}
+@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#role.prof{border-color:var(--amber);color:var(--amber)}
+select.chip:disabled{opacity:1;cursor:default;background-image:none;padding-right:12px}
+footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:13px;padding:24px;font-family:var(--fm)}
+.fade{animation:fd .45s ease}
+@keyframes fd{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="net"></canvas><div class="grid-ov"></div><canvas id="confetti"></canvas>
+<div id="lock"><div class="lk-rings"><i></i><i></i><i></i></div>
+ <div class="lk-box" id="lk-box"><div class="kicker">// BIROUL BAZELOR DE DATE · ACCES RESTRICȚIONAT</div>
+  <h1 class="lk-t"><span class="g">PROMOȚIA 2027</span></h1>
+  <p class="lk-p">Introdu <b>codul de acces al grupei</b>, primit de la profesor.</p>
+  <div class="lk-row"><input id="lk-in" type="password" autocomplete="off" spellcheck="false" placeholder="ex.: COD-00" aria-label="Cod de acces"><button id="lk-eye" title="Arată / ascunde codul" type="button">👁</button><button id="lk-go">⏎ INTRĂ</button></div>
+  <div class="lk-msg" id="lk-msg">Codul se păstrează până la închiderea browserului.</div></div></div>
+<header id="top">
+  <div class="logo" onclick="go('#/')">◢ <b>PROMOȚIA 2027</b><small>BIROUL BAZELOR DE DATE · INFO IX</small></div>
+  <div class="sp"></div>
+  <span class="chip" id="role">—</span><select class="chip" id="grp" title="Grupa"></select><button class="chip" id="logout" title="Ieșire (blochează platforma)">⏏ Ieșire</button>
+  <button class="chip" id="themeBtn" title="Mod proiector (luminos)">☀ proiector</button>
+  <div class="chip" id="timer" title="Click: pauză / continuare · T">⏱ 00:00</div>
+</header>
+<main id="app"></main>
+<div class="navb" id="navb"></div>
+<footer>LT „Dante Alighieri” · Informatică, clasa a IX-a · Profesor Godovaniuc Sergiu · 2026–2027</footer>
+
+<script>
+/* ═════════════ SEIF: linkurile grupelor sunt criptate (AES-GCM, cheie derivată din cod) ═════════════
+   Pagina NU conține linkuri în clar. Codurile și parola le are doar profesorul.
+   Pentru modificări: build_vault.js (în dosarul privat al profesorului). */
+const VAULT={"iter":120000,"items":[{"salt":"6MMChj0XTCAwKWKT0qTSZw==","iv":"o9Bfea28qpbwFkLM","ct":"DaeHU96fa1xOjhR2fLYVxUjQrP0bv2XHzaAX9wBUb5JJZy0ZF/XoopwMQ/7QKDfWCcQEQKK52SZCxp0XNZZFHAr+uAcyzZaAoToKE2RDSPd1x5u7fkbeYUUGyNZl2VJHli8o4XMh0/MKSF0bXqxXfcezD00kBw+QbqunrDjQikpDW2G9UtwluyW1A2+byK7tu8vZeGwPWDr7dCCmm5FMFlRUoZIE+htpzMH2oy6pFahRC+cQGpaWaOyBgbwsG/tOO5LAGT30G6P0zRWMJ76VEbxyBv35AGSx81Kj2oaZNWbhGGIZxtUiAfi1PYoQuhgCv7Z+oINBdWPPFax0o9w+4/2cnurLwvZS1hSYMmOgA1YIZQPZFbKgxIiWJhpRYBUq6mdYFtqgLLo99etabeT3M3kgrk9KdZ1Hli2GpLxnNR+S1jm9"},{"salt":"mD/824blPt6PAribdku35Q==","iv":"iczO9C1m1X23id3m","ct":"oKizEVfyXHeftDyO3F1w9j6uRjA4pbcn05L6dzFA+7c/0GG6q6m4wLcn5ucmzd16j6M6EQyeWudVNaBE6zsvgzrPohL4O8e4y72DBAJI0Gzfwm3mNT82Bi4sFkDFOPIVVdLXJ2LBLS2pFsQNBPYCPNyTj7iiZ5He+i5DQFDqERCt7710lxa/Oh4NYcXabjv5likvcrKZjSgQpGeP+yXeuj87cFbJaVPHygsvjFQ2Oa8mvt5dQW2VyflMo3T6JlJIlZ/x8Idbwkbnk5fqFwk9ZTmOhrzm+UEBW2QNEOBIPZd6Kvvbb8dc6owLPj1TjYW0vfurCqNBJCRq/r+bmkBjodqMgPpiPzWFpOCrvlI4qYnQJMTTfG6TGoKOWId4PQJhmocPDqdee8ZtTLIUqyOAFdmJSdZPCPBLrw6Zq8Z1Bk0uxp/P"},{"salt":"IxGJyvUuwI8J81libkv6mg==","iv":"HMbg6SJrOjfRk6Rd","ct":"AYVNrzceD8VCHUr7xWGzKUstdrcECpbWV1uFWlYEIY8LFNppK9QkdvSIxdDU8u0tYQ8ePiARhm+0DZPiGHBSzejPj6EXYwkgKqLoufClLSDHRoDqUkiGJVCYkniuXFY53TSRCmZHsRAhPZLaM1GhJIEn9HzCU4hPAHcsALgqBjcTGs0xJxTsFcOmKsvvKHjA4yeOFmeLa5aUjFUOW5MG16Fergo6hSa9LRDjZ8EbIGMSDldCHaYaS7CoKcC3LOWST1bEP06D3whAsVNqHdzdjJNC2/+HWW397PZ7SLwe4IJJPbYSE4dYrIX+vXmpjDaMB76ANNgX2qQxoooPxKNbqochGk7UNqAhY9fvWFIzUXMHqCnFWwrVa/HoO963rz261jUdEd/uhu6PycgmDg2eaKtE66ZcPeJTOz/CBg8YBqed9oms4sH5GMVtPPPs+JTXeCG8DgihKpLV9hmTT8Nxn4F/UaWWbsjCx1vlDiD+jhYX6RKAR019VMCwnJDfzhvJ0ONK+sE6xqAxDeCQkcKX1ztmzi2+cNnMQrOt7kMF9oiO5xvPx9dA/YpO7lxu/Id/5868YV+Ks4cYNECdoLv8S3Pfbm4pkY4n7mGFWiLzA2DdJOgOljOog5pHuU8MGzE+N1NN9oAEa0MKhvmLL3R+biFqaxtNAdJQUoulTspMhdpGvKa1jEu0fgov6rxNYilKXrt8qRv7KM+0sJtg/6/0W3FmNiq02YVBoesa0u9RlFOnM/Ux8DGypun+dy1x+kzatsbvdsUomIMre+0BaSY99L6iuXV0zV9aYy9c5oMC8TB//UJL3h5gArAznehwDO9KieCuqIqHuQyKP25VQUE8LnQIS8LviUvuuPZb9w8S7isRvbgBBOuaPHPVwVY30HTUue2JbyKSzZPX/91d+/gAxkmu0DIFnnPa3Do2yiPq0/rlAJNFkbeeMZnuyORV5aOCo+KZrSImpzIIs6jg0jiKVrHHOQ1Gd+D5XDIoA4KIfcOuRfJs202v70/Y4Ha/v+Eyj2n0dguuH1qy/Z36sUfqwQBq5oGm75fZ54vDinqZpLMNAqnVzWLA0ZQXK0OawHJqHPGjBWKl/DoNoEZ2T7GhWzVZcLuUtu/AvCmtkxp8Cvffzf8gkDozmwURCw+W28toQhymm5IL5QhOP36T8bNbQJdyad+pK187m8gOfKd1uKtYe52HeMFoNNrEwh4Ki8eZA8b8BolUmAfeh2zGQLrd9c+JMArqVmE+ccZIJp2eNqpmX8eCKZgeZ1RMRRLBe7ZPGlQYmfwoXPQ5YERvvppIeDvjgyiTXtPpxAF4n1TPTrr+7G3/hNwoY4eh+8e7366NASpu5Zb9jACXJydSZF9nqTBZZZVp903eHPIuUtVz7zH2HT+8rtapmnXLbYIX2hslRHFjdca5kchobzgvxl46grHCRjj+kk8ArYaaEwLKs+9zMgdyvRiQTo/tsLsv2Gy0ec8Zcntyaf4vVz+s/o9CktG5AGX8xzDcz3k9qfhqTXdZsf62WGnsTVx1Ol4tWn2mrRIwFvkNhqU1urhaBzUCvs0CldY0nIP6WJRiLjZYulGQ5l41laPCnIteEtZqzPaEKvVrwnXIjl9P/uR8reT6Tl9++giNpaiishft49LW7Uyf+qpOusXhCPHXBfBye6Vcwg2x1NYa96nxRCphlVFvZwCZ7cbHoxi96//S4SoBezgDygJID3lnJ9M25MsMLVzusR1oqNuLILD7YKiU2wcKU0Ci0xZYEeFPhESEvj2xBORtsu7454Zs60JWA1cP/OOtpm9vkWqqEYvs4ulhncqehVpA57wOOwwm1R8pofu9ZgU5sbCYUpdFlYf7Druvod2xY4HKSm6RO4j3rw/TMyLHq56odZX9Nj3Dws2paQ+R0nn0+PuF79xLoVIMyXpbr+oXy3voB0GDIi0IMX0n7/t561G0oZwT0V7MqIi3Hj19b5o3uNpIFudvS9bMQeubYQ=="},{"salt":"W8krwoAK6Xd4j4ljg1xpqA==","iv":"F9dcx3i/mYY1YKvl","ct":"VrL2zOfyoICgE4SiYEfiDry7wRumxhFFVCX4GkhK6gb0FXAekMxtnR49mKGAeJs4V4M+L1J2D1EZS+5t+o2t31jOomois8HZttmNT8PC0+/99+1X/vAbjONRvMdtTjvo/gEa/HZTyrj03k0j3r0lve07iu4jDwvC+9e+pcPEYJrFi9S790jsxkwZzkM5D2/nOS5hh1ghdcuHjytn19gMLsB6C/iiBwZFHjX7l33W6RTmN99hR0sWMrp2b7MyWzQLIVIoyUn0kgOBQMVgeyfGkkW7ziGWfYjSNMyfSEhsbUcdXkyYBXG1XHsJxa2GfI1v+3n0gpfHrzvUyyu5R9whgjVB3B6BmMdUT86tBOHXT5f83gsK9y2LK66E5o1cDSfv4WTvwyY7a8i4Zbnnsmo4gM4IPUcQ14pMp5WFjPWjF9WePPMI"},{"salt":"/1e3uj73HbaQMLI1xtuYBg==","iv":"9MkNhnzUCkw+2YpC","ct":"fRHH0gQk6+Rrmaaag8PBf4hRe7AxQ+1Sx2cUWnauflACCXoILOcMNZ8V8EqBN+mIkRVBexXOKUJe4Ok7rPTNCgo/sR0QvF1fzSad9H798qrUNK9pVpjmkuCOyuiW7Wbn+Z0r+xbmXMx+Q/G43+LzsWNa4atATwZE8EW2Ck7xL1hjzPIGzZlZC3qzuTpfaTXl1O5Y2oH9OeW0SuqOWOQTFWUk8E+T4P5l/ohRC9blQ3A4+mOVDWeA0Mr8f9tT2uXZuBLrm2G/h9W2RhgR4HJnKR8U2RddZ+Y/xpJp0Pn4151TZxqPmW5WurCaccQ/R0GLFb1cGWWl/jXRPk114ieEJI+NgMTFkMFH9FMfxpo1f9S0ZKCP+4hEtTs0+d31YLUL+qUhItkhFR+AhyDR2C3ob/enn0xGZgezBjHBkY4YahEHlTMy"},{"salt":"UEYrDOQMd+4vkXdKyPyFRQ==","iv":"ym5vvDaVZVm6Z1ac","ct":"vGx1gPTx+Gozp3sQ8vX50ijl6HxxxcKYoqofOd1rxvBMfsohfoRV0Z3PE7dHJ7PDsQilSaVTue9Ivywe9MZAONU9vtIit9Mwa3hEc0/6XwEot7VEHUkA/uHqv8hudKVXQwBVrZbYLISt9hra24oDmMsZu/ZuDadj5novwikTyNoFjE9nc6W38kP0aKnLPiA/BV/GifbvxjlyR1Iqr74FHHryPEk/ZQOiPTYf02pBYhAbi4Cf/toynRIvdHOD5MuwFr59sRClyTItB/zvPIMbDvbZ1wFiUWJeObnrdkQj/TEv0jzWX4hdNzV6k/oTR6dw4kzuyBwXAy6CW1M3szJ79kiQsljNGcOE2bRTtXxcvk8qDau3zbWknKDh/EmqSe1kIo3OuF6VhHSRfCliH+gKtu4TdKfNj4t0t0AJZ7oadZPglaZY"},{"salt":"FerqCvEIPxtOK0NJzJmzNQ==","iv":"n/82WnBOlmjpsAfq","ct":"fKhrAfeiGFD5HdDhxmTBcky5hHvIPKtVZ+P49OQjt0KEPuCV953BKgKuvQSm+5J48/yOxIz70BsQLOtGQKFIIKpUT+D3bcKCxiLeF4RloE56MhrHnm+DDd0U2SK3EQmWvl51NbQYw0f/+6H5u0s0epeMp/u8wL19sU40d6qumLApiLlpZhO8s+AkJDdHozqlxFO/86mtNfAw+OvWKVuJ8mTHpencXwJWgifFkRScYqpWm6qYccN9cn+5OgJyfB405+DJW4FgoIbNYZXob3pm9qsNziJQ7KJ71Xyf/KZspVjU+tsKbOGH+o6HltD1JzNZhmEjcognru/SNEyI/j2KYgx1Cy+Q5RhMJsU7dkEqdiFRSDEAYZQxyjyo/Bwy+W8aQNXZYpDPZKAYZgb093aFZjXrZH7xZHUdoYOxaKmLmzqRG+U/"}]};
+let CONFIG={GRUPE:{},PROMOTIA_SHEET:"",CLASSROOM:{}},ROLE=null;
+/* ═══════════════════════════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════════════════ */
+
+const ARH15=[[1, "Munteanu", "Ana", "9A", "Biologia", "Dansul", "Liceu", "Medic", 4, "Medic rezident"], [2, "Ciobanu", "Victor", "9B", "Informatica", "Jocuri video", "Colegiu", "Programator", 2, "Programator"], [3, "Rusu", "Elena", "9A", "Limba română", "Lectura", "Liceu", "Jurnalistă", 1, "Redactor TV"], [4, "Lungu", "Andrei", "9B", "Educația fizică", "Fotbalul", "Școală profesională", "Fotbalist", 10, "Antrenor de fotbal"], [5, "Popa", "Cristina", "9A", "Matematica", "Șahul", "Liceu", "Economistă", 3, "Contabilă"], [6, "Botnari", "Ion", "9B", "Fizica", "Robotica", "Liceu", "Inginer", 5, "Inginer IT"], [7, "Cebotari", "Maria", "9A", "Chimia", "Desenul", "Colegiu", "Farmacistă", 2, "Farmacistă"], [8, "Graur", "Dan", "9B", "Istoria", "Turismul", "Liceu", "Ghid turistic", 6, "Ghid turistic"], [9, "Sârbu", "Irina", "9A", "Limba engleză", "Muzica", "Liceu", "Translatoare", 3, "Profesoară de engleză"], [10, "Moraru", "Pavel", "9B", "Educația tehnologică", "Mașinile", "Școală profesională", "Mecanic auto", 7, "Mecanic auto"], [11, "Turcanu", "Diana", "9A", "Biologia", "Animalele", "Colegiu", "Medic veterinar", 4, "Asistentă veterinară"], [12, "Ciobanu", "Victor", "9B", "Informatica", "Jocuri video", "Colegiu", "Programator", 2, "Programator"], [13, "Rotaru", "Nicoleta", "9A", "Arta plastică", "Fotografia", "Liceu", "Designer", 2, "Fotografă"], [14, "Spînu", "Alexandru", "9B", "Geografia", "Drumețiile", "Liceu", "Pilot", 8, "Steward"], [15, "Vrabie", "Olga", "9A", "Matematica", "Robotica", "Liceu", "Programatoare", 1, "Analist de date"]];           // Arhiva A (Promoția 2016) – starea inițială, lecția 1.10
+const ARH16=[[1, "Munteanu", "Ana", "9A", "Biologia", "Dansul", "Liceu", "Medic", 4, "Medic rezident"], [2, "Ciobanu", "Victor", "9B", "Informatica", "Jocuri video", "Colegiu", "Programator", 2, "Programator"], [3, "Rusu", "Elena", "9A", "Limba română", "Lectura", "Liceu", "Jurnalistă", 1, "Redactor TV"], [4, "Lungu", "Andrei", "9B", "Educația fizică", "Fotbalul", "Școală profesională", "Fotbalist", 10, "Antrenor de fotbal"], [5, "Popa", "Cristina", "9A", "Matematica", "Șahul", "Liceu", "Economistă", 3, "Contabilă"], [6, "Botnari", "Ion", "9B", "Fizica", "Robotica", "Liceu", "Inginer", 5, "Inginer IT"], [7, "Cebotari", "Maria", "9A", "Chimia", "Desenul", "Colegiu", "Farmacistă", 2, "Farmacistă"], [8, "Graur", "Dan", "9B", "Istoria", "Turismul", "Liceu", "Ghid turistic", 6, "Ghid turistic"], [9, "Sârbu", "Irina", "9A", "Limba engleză", "Muzica", "Liceu", "Translatoare", 3, "Profesoară de engleză"], [10, "Moraru", "Pavel", "9B", "Educația tehnologică", "Mașinile", "Școală profesională", "Mecanic auto", 7, "Mecanic auto"], [11, "Turcanu", "Diana", "9A", "Biologia", "Animalele", "Colegiu", "Medic veterinar", 4, "Asistentă veterinară"], [12, "Rotaru", "Nicoleta", "9A", "Arta plastică", "Fotografia", "Liceu", "Designer", 2, "Fotografă"], [13, "Spînu", "Alexandru", "9B", "Geografia", "Drumețiile", "Liceu", "Pilot", 8, "Pilot"], [14, "Vrabie", "Olga", "9A", "Matematica", "Robotica", "Liceu", "Programatoare", 1, "Analist de date"], [15, "Bejan", "Mihai", "9B", "Informatica", "Robotica", "Colegiu", "Programator", 3, "Tester software"], [16, "Lupu", "Ecaterina", "9A", "Limba română", "Teatrul", "Liceu", "Actriță", 2, "Actriță"]];           // Arhiva A după stagiul 1.10 – lecțiile 1.11 și 1.12
+const HEAD=["Nr.","Nume","Prenume","Clasa","Materia preferată","Hobby","După clasa a IX-a","Meseria visată","Ore sport/săpt.","Ocupația azi"];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ───────── grupă & temă ───────── */
+const gsel=$("#grp");
+function initGroups(){gsel.innerHTML="";const ks=Object.keys(CONFIG.GRUPE);ks.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=(ROLE==="profesor"?"👥 Grupa ":"🔒 Grupa ")+g;gsel.appendChild(o)});
+ const saved=store.get("grupa","");gsel.value=ks.includes(saved)?saved:ks[0];gsel.disabled=ROLE!=="profesor";
+ $("#role").textContent=ROLE==="profesor"?"👨‍🏫 PROFESOR":"👥 ANGAJAT · "+ks[0];$("#role").classList.toggle("prof",ROLE==="profesor")}
+gsel.onchange=()=>{store.set("grupa",gsel.value);route()};
+const G=()=>CONFIG.GRUPE[gsel.value]||{},CL=()=>(gsel.value||"").slice(0,2);
+if(store.get("tema","")==="light")document.body.classList.add("light");
+$("#themeBtn").onclick=()=>{document.body.classList.toggle("light");store.set("tema",document.body.classList.contains("light")?"light":"dark")};
+
+/* ───────── fundal: rețea de înregistrări ───────── */
+(function(){const c=$("#net"),x=c.getContext("2d");let W,H,P=[],m={x:-999,y:-999};
+ function rs(){W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:Math.min(90,Math.floor(W*H/16000))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.8+.6}))}
+ addEventListener("resize",rs);addEventListener("mousemove",e=>{m.x=e.clientX;m.y=e.clientY});rs();
+ (function f(){x.clearRect(0,0,W,H);const col=getComputedStyle(document.body).getPropertyValue("--c1").trim()||"#5ef2ff";
+  for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
+  for(let i=0;i<P.length;i++){const a=P[i];for(let j=i+1;j<P.length;j++){const b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){x.globalAlpha=(1-d/130)*.5;x.strokeStyle=col;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+   const dm=Math.hypot(a.x-m.x,a.y-m.y);x.globalAlpha=dm<160?1:.7;x.fillStyle=col;x.beginPath();x.arc(a.x,a.y,a.r+(dm<160?1.5:0),0,7);x.fill()}
+  x.globalAlpha=1;requestAnimationFrame(f)})()})();
+
+/* ───────── cronometru ───────── */
+let tL=0,tI=null;const tEl=$("#timer");
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function tRender(){tEl.textContent="⏱ "+fmt(Math.max(tL,0));tEl.classList.toggle("warn",tI&&tL<=30);const b=$("#bigT");if(b)b.textContent=fmt(Math.max(tL,0))}
+function startTimer(s){clearInterval(tI);tL=s;tI=setInterval(()=>{tL--;tRender();if(tL<=0){clearInterval(tI);tI=null;tEl.textContent="⏰ STOP";beep(660,.5);setTimeout(()=>beep(880,.6),300)}},1000);tRender()}
+function toggleTimer(){if(tI){clearInterval(tI);tI=null;tEl.textContent="⏸ "+fmt(tL)}else if(tL>0)startTimer(tL)}
+tEl.onclick=toggleTimer;
+let AC=null;function beep(f=880,d=.15){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+
+/* ───────── confetti ───────── */
+function confetti(){const c=$("#confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#5ef2ff","#ff4fd8","#9dff6a","#ffc857"];const P=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,c:cols[Math.random()*4|0],s:Math.random()*6+3,r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++t<140)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+
+/* ───────── utilitare ───────── */
+let typing=null;
+function typeTo(el,txt,done){clearInterval(typing);if(!el)return;el.innerHTML="";let i=0;const sp=document.createElement("span"),cu=document.createElement("span");cu.className="cur";el.append(sp,cu);typing=setInterval(()=>{sp.textContent+=txt[i++];if(i%3===0)beep(1200+Math.random()*300,.015);if(i>=txt.length){clearInterval(typing);done&&done()}},20)}
+function speak(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[•„”►]/g,""));u.lang="ro-RO";const v=speechSynthesis.getVoices().find(v=>(v.lang||"").startsWith("ro"));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}
+function link(url,label,icon){return `<a class="lnk${url?"":" off"}" href="${url||"#"}" target="_blank" rel="noopener"><i>${icon}</i>${label}${url?"":' <span class="note">(lipsește linkul)</span>'}</a>`}
+function cmp(a,b){return typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b),"ro",{sensitivity:"base"})}
+function tableHTML(rows,opt={}){return `<div style="overflow:${opt.filter?"visible;min-height:420px":"auto"}"><table class="tbl ${opt.cls||""}" id="${opt.id||""}"><thead><tr>${HEAD.map((h,j)=>`<th data-c="${j}">${h}${opt.filter?`<button class="fbtn" data-f="${j}">▾</button>`:""}</th>`).join("")}</tr></thead><tbody>${rows.map((r,i)=>`<tr data-id="${r[0]}">${r.map((v,j)=>`<td data-r="${i}" data-c="${j}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+
+/* mesaj-terminal */
+function msgStep(o){return{t:o.t,phase:o.phase,min:o.min,html:()=>`
+ <span class="badge">${o.phase} · ${o.min} min</span><h2 class="tt">${o.title}</h2><p class="lead">${o.lead||""}</p>
+ <div id="inc" class="incoming"><div class="orb" id="orb">📡</div><div class="note">Mesaj criptat primit · click pe sferă pentru decodare</div></div>
+ <div id="tw" style="display:none"><div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; director@promotia2027:~$ cat mesaj_${o.id}.txt</div><pre id="pre"></pre></div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="spk">🔊 Ascultă</button><button class="btn" id="all">⏭ Tot textul</button>${o.extraBtns||""}</div>${typeof o.after==="function"?o.after():(o.after||"")}</div>`,
+ init:()=>{$("#orb").onclick=()=>{$("#inc").style.display="none";$("#tw").style.display="block";typeTo($("#pre"),o.text);if(o.timer)startTimer(o.timer)};
+  $("#spk").onclick=()=>speak(o.text);$("#all").onclick=()=>{clearInterval(typing);$("#pre").textContent=o.text};o.init&&o.init()}}}
+
+/* quiz */
+function quizStep(o){return{t:"Bilet de ieșire",phase:"Reflecție",min:3,html:()=>`<span class="badge">Reflecție · 3 min</span><h2 class="tt">Biletul de ieșire al angajatului</h2><p class="lead">${o.lead}</p><div id="quiz"></div><div class="box row"><span class="score" id="score">0 / ${o.q.length}</span><button class="btn sm" id="qre">↺ Din nou</button><span class="note">${o.after}</span></div>`,
+ init:()=>{const build=()=>{let sc=0;$("#score").textContent=`0 / ${o.q.length}`;$("#quiz").innerHTML=o.q.map((x,i)=>`<div class="box q"><b>${i+1}. ${x[0]}</b><div class="opts">${x[1].map((t,j)=>`<button data-i="${i}" data-j="${j}">${t}</button>`).join("")}</div><div class="note" id="ex${i}"></div></div>`).join("");
+  $$("#quiz .opts button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j,box=b.parentElement;if(box.dataset.d)return;box.dataset.d=1;if(j===o.q[i][2]){b.classList.add("ok");sc++;beep(988,.12)}else{b.classList.add("no");box.children[o.q[i][2]].classList.add("ok");beep(220,.2)}$("#ex"+i).textContent="💡 "+o.q[i][3];$("#score").textContent=`${sc} / ${o.q.length}`+(sc===o.q.length?" · 🏆 ANGAJATUL ZILEI":"");if(sc===o.q.length)confetti()})};build();$("#qre").onclick=build}}}
+
+/* departamente */
+function deptStep(o){return{t:"Departamentele",phase:"Reflecție",min:o.min,html:()=>`<span class="badge">Reflecție · ${o.min} min · în echipe</span><h2 class="tt">${o.title}</h2><p class="lead">${o.lead}</p>
+ <div class="row" style="margin-bottom:14px">${o.links()}</div><div class="g3" id="depts"></div>
+ <div class="row" style="margin-top:16px"><button class="btn fill" onclick="startTimer(${o.work*60})">⏱ ${o.work} minute de lucru</button><span class="note">apoi fiecare departament raportează în 30 de secunde</span></div>`,
+ init:()=>{const d=$("#depts");o.d.forEach(x=>{const e=document.createElement("div");e.className="dept";e.style.setProperty("--dc",x[2]);e.innerHTML=`<div class="ico">${x[0]}</div><h3>${x[1]}</h3><span class="note">click → sarcina</span><div class="task">${x[3]}</div><button class="done">☐ gata</button>`;e.onclick=ev=>{if(ev.target.classList.contains("done")){const on=ev.target.textContent.startsWith("☐");ev.target.textContent=on?"✓ raportat":"☐ gata";if(on)beep(990,.1);return}e.classList.toggle("open")};d.appendChild(e)})}}}
+
+/* stagiul */
+function stageStep(o){return{t:"Stagiul în arhivă",phase:"Realizarea sensului",min:o.min,html:()=>`<span class="badge">Realizarea sensului · ${o.min} min · individual</span><h2 class="tt">${o.title}</h2><p class="lead">${o.lead}</p>
+ <div class="row vt" style="margin-bottom:14px"><button class="btn on" data-v="A">Varianta A · Arhiva 2016</button><button class="btn" data-v="B">Varianta B · Arhiva 2017</button></div>
+ <div class="g2"><div class="box"><ul class="check" id="cmds"></ul></div><div class="box" style="text-align:center"><div class="big" id="bigT">${fmt(o.min*60)}</div><button class="btn fill" onclick="startTimer(${o.min*60})">⏱ Pornește ${o.min} minute</button><p class="note">${o.side}</p></div></div>`,
+ init:()=>{const show=v=>{$("#cmds").innerHTML=o.c[v].map(c=>`<li>${c}</li>`).join("");$$("#cmds li").forEach(l=>l.onclick=()=>{l.classList.toggle("ok");if(l.classList.contains("ok"))beep(1046,.08)})};$$(".vt .btn").forEach(b=>b.onclick=()=>{$$(".vt .btn").forEach(x=>x.classList.remove("on"));b.classList.add("on");show(b.dataset.v)});show("A")}}}
+
+/* ═══════════════════════ LECȚIA 1 · BD-CREARE ═══════════════════════ */
+const MSG1=`Bună ziua, dragi noi angajați!
+
+Sunt directorul Biroului „Promoția 2027”. În curând unii dintre voi veți pleca la liceu, alții la colegiu. Școala vrea să păstreze amintirea despre voi într-o BAZĂ DE DATE a promoției.
+
+Fostul arhivar ne-a lăsat arhivele promoțiilor 2016 și 2017, dar cu greșeli: o înregistrare dublată, absolvenți lipsă și date vechi.
+
+Sarcinile voastre de azi:
+ ► completați fișa de angajat (formularul);
+ ► faceți stagiul în arhivă, cu formularul de date din Excel;
+ ► fiecare departament își face treaba în baza de date comună.
+
+La sfârșitul zilei de lucru aștept raportul fiecăruia în Classroom. Succes!`;
+const MSG1b=`Felicitări pentru prima zi de muncă!
+
+Peste două lecții unim bazele de date ale celor 6 grupe. Pentru albumul promoției am nevoie de:
+ ► lista tuturor absolvenților, în ordine alfabetică;
+ ► „Topul sportivilor”: de la cel care face cele mai multe ore de sport, la cel care face cele mai puține.
+
+Rândurile NU se mută de mână! Data viitoare: SORTAREA.
+
+Până atunci, fiecare își încarcă avatarul „Eu peste 10 ani” în BD grupei.`;
+const FLIPS=[["📱","Agenda telefonului",1,"Contacte cu aceleași câmpuri: nume, număr, e-mail."],["📘","Catalogul electronic",1,"Elevi, discipline, note: date organizate și căutabile."],["🤳","Un selfie",0,"O singură imagine, fără câmpuri și înregistrări."],["🎵","Playlistul tău",1,"Fiecare piesă: titlu, artist, durată."],["✍️","O compunere la română",0,"Text liber, nu este organizat în câmpuri."],["🚆","Orarul trenurilor",1,"Fiecare cursă: destinație, oră, peron."]];
+
+const L1={id:"creare",code:"BD-01",title:"BD-CREARE",nr:"1.10",date:"02.12",ic:"🧬",color:"var(--c1)",sub:"Baze de date în formă de liste. Noțiuni elementare. Gestionarea listelor",
+steps:[
+ msgStep({id:"01",t:"Mesajul",phase:"Evocare",min:3,timer:180,title:"Ai un mesaj nou de la angajator",lead:"Azi este prima voastră zi de muncă la Biroul „Promoția 2027”.",text:MSG1}),
+ {t:"BD sau nu?",phase:"Evocare",min:2,html:()=>`<span class="badge">Evocare · 2 min</span><h2 class="tt">Este bază de date sau nu?</h2><p class="lead">Votați: ✋ DA sau ✊ NU, apoi întoarceți cartonașul.</p><div class="g3" id="flips"></div><div class="info" style="margin-top:16px"><b>Baza de date</b> este un ansamblu de informații, <b>organizate într-un mod special</b>, care se pot <b>stoca</b> și <b>regăsi</b> ușor. În Excel, o BD se realizează în formă de <b>listă</b>.</div>`,
+  init:()=>{FLIPS.forEach(f=>{const d=document.createElement("div");d.className="flip";d.innerHTML=`<div class="in"><div class="face front"><div class="e">${f[0]}</div>${f[1]}</div><div class="face back ${f[2]?"y":"n"}"><b>${f[2]?"DA":"NU"}</b>${f[3]}</div></div>`;d.onclick=()=>{d.classList.toggle("open");beep(f[2]?880:330,.12)};$("#flips").appendChild(d)})}},
+ {t:"Fișa de angajat",phase:"Evocare",min:4,html:()=>`<span class="badge">Evocare · 4 min</span><h2 class="tt">Fișa de angajat · Grupa ${gsel.value}</h2><p class="lead">Fiecare angajat adaugă <b>o înregistrare</b> despre sine. Urmăriți pe proiector cum crește BD grupei.</p>
+  <div class="g2"><div class="box" style="text-align:center"><div id="qr" style="display:inline-block;background:#fff;padding:12px;border-radius:12px;min-height:60px"></div><div class="row" style="justify-content:center;margin-top:14px">${link(G().form,"Deschide formularul","📝")}</div></div>
+  <div class="box"><h3>REGULI DE ANGAJAT</h3><ul><li>Numele și prenumele <b>cu majusculă</b>, fără spații în față.</li><li>La „ore de sport” <b>doar un număr</b>.</li><li><b>Fără</b> telefon, adresă sau alte date private.</li><li>Câmpul <b>„Avatar”</b> se completează <b>acasă</b>.</li></ul><div class="row">${link(G().sheet,"BD grupei (profesor)","📊")}<button class="btn sm" onclick="startTimer(240)">⏱ 4 min</button></div></div></div>`,
+  init:()=>{try{if(G().form)new QRCode($("#qr"),{text:G().form,width:210,height:210});else $("#qr").innerHTML='<span style="color:#333">QR apare după ce profesorul<br>completează linkul în CONFIG</span>'}catch(e){$("#qr").textContent="QR indisponibil"}}},
+ {t:"Anatomia listei",phase:"Realizarea sensului",min:5,html:()=>`<span class="badge">Realizarea sensului · 5 min</span><h2 class="tt">Anatomia unei liste de date</h2><p class="lead">Arhiva Promoției 2016 (fragment). Alege un termen sau dă click pe orice celulă.</p><div class="row" id="modes" style="margin-bottom:12px"></div>${tableHTML(ARH15.slice(0,6),{id:"anat",cls:"clk"})}<div class="info" id="ainfo">👆 Dă click pe o celulă.</div><div class="box chal"><b id="chQ">🎯 Provocare: apasă „Start”</b><button class="btn sm fill" id="chB">Start / Următoarea</button><span class="fb" id="chF"></span></div>`,
+  init:()=>{const at=$("#anat"),ai=$("#ainfo"),clr=()=>at.querySelectorAll(".hl,.cell").forEach(x=>x.classList.remove("hl","cell"));
+   const M=[["Numele câmpurilor",()=>{at.querySelectorAll("th").forEach(x=>x.classList.add("hl"));ai.innerHTML="<b>Numele câmpurilor</b> se află în <b>primul rând</b> al listei și sunt formatate diferit de date."}],
+    ["Câmp",()=>{at.querySelectorAll('[data-c="7"]').forEach(x=>x.classList.add("hl"));ai.innerHTML="<b>Câmpul</b> este o <b>coloană</b>: aici, „Meseria visată”. Toate celulele lui conțin date de același tip."}],
+    ["Înregistrare",()=>{at.querySelectorAll('td[data-r="2"]').forEach(x=>x.classList.add("hl"));ai.innerHTML="<b>Înregistrarea</b> este un <b>rând</b>: toate datele despre un absolvent (Rusu Elena)."}],
+    ["Dată elementară",()=>{at.querySelector('td[data-r="3"][data-c="8"]').classList.add("cell");ai.innerHTML="<b>Data elementară</b> este indivizibilă: numărul <b>10</b> (orele de sport ale lui Lungu Andrei)."}],
+    ["Dată compusă",()=>{at.querySelectorAll('td[data-r="0"]').forEach(x=>x.classList.add("hl"));ai.innerHTML="<b>Data compusă</b> este alcătuită din mai multe date elementare, de exemplu întreaga înregistrare „Munteanu Ana”."}],
+    ["Baza de date",()=>{at.querySelectorAll("th,td").forEach(x=>x.classList.add("hl"));ai.innerHTML="Lista întreagă (antetul și toate înregistrările), pe o foaie separată, este <b>baza de date</b>."}]];
+   M.forEach(m=>{const b=document.createElement("button");b.className="btn sm";b.textContent=m[0];b.onclick=()=>{clr();m[1]()};$("#modes").appendChild(b)});
+   const CH=[["Click pe <b>numele câmpului</b> cu meseriile dorite.",t=>t.tagName==="TH"&&t.dataset.c==="7"],["Click pe o celulă din <b>înregistrarea</b> lui Popa Cristina.",t=>t.dataset.r==="4"],["Click pe o <b>dată elementară numerică</b> din „Ore sport/săpt.”.",t=>t.tagName==="TD"&&t.dataset.c==="8"],["Click pe <b>numele câmpului</b> cu planurile după clasa a IX-a.",t=>t.tagName==="TH"&&t.dataset.c==="6"]];let ch=-1,ans=false;
+   $("#chB").onclick=()=>{ch=(ch+1)%CH.length;ans=false;$("#chQ").innerHTML="🎯 "+CH[ch][0];$("#chF").textContent="";clr()};
+   at.onclick=e=>{const t=e.target.closest("td,th");if(!t)return;if(ch>=0&&!ans){const ok=CH[ch][1](t);$("#chF").textContent=ok?"✅ Corect!":"❌ Mai încearcă";$("#chF").style.color=ok?"var(--ok)":"var(--bad)";beep(ok?988:220,.15);if(ok){ans=true}}
+    clr();if(t.tagName==="TH"){t.classList.add("hl");ai.innerHTML=`<b>Numele câmpului</b> „${t.textContent}”. Coloana de sub el este <b>câmpul</b> „${t.textContent}”.`;return}
+    const r=+t.dataset.r,c=+t.dataset.c;t.classList.add("cell");ai.innerHTML=`<b>Dată elementară:</b> „${t.textContent}” · <b>câmpul</b> „${HEAD[c]}” · <b>înregistrarea nr. ${ARH15[r][0]}</b>: ${ARH15[r][1]} ${ARH15[r][2]}`}}},
+ {t:"Formularul de date",phase:"Realizarea sensului",min:4,html:()=>`<span class="badge">Realizarea sensului · 4 min</span><h2 class="tt">Instrumentul angajatului: formularul de date</h2>
+  <div class="g2"><div class="box"><h3>BUTONUL „FORMULAR” ÎN EXCEL 2019</h3><ol><li><b>Fișier → Opțiuni</b></li><li><b>Bara de instrumente Acces rapid</b></li><li>„Alegeți comenzi din” → <b>Comenzi care nu sunt în panglică</b></li><li><b>Formular…</b> → <b>Adăugare</b> → <b>OK</b></li><li>Click în <b>orice celulă a listei</b> → butonul 🧾</li></ol><p class="note">Google Sheets nu are formular de date: înregistrările se introduc printr-un <b>Formular Google</b>, iar căutarea se face cu <kbd>Ctrl</kbd>+<kbd>F</kbd>.</p></div>
+  <div><div class="xl"><div class="t"><span>Arhiva</span><span>✕</span></div><div class="b"><div class="f" id="xf"></div><div class="bs"><div style="text-align:right;font-weight:600" id="xc">1 din 15</div><button data-b="new">Nou (New)</button><button data-b="del">Ștergere (Delete)</button><button data-b="res">Restabilește (Restore)</button><button data-b="prev">Caută precedenta</button><button data-b="next">Caută următoarea</button><button data-b="crit">Criterii (Criteria)</button><button data-b="close">Închide (Close)</button></div></div></div><div class="info" id="xi">Simulator: încearcă fiecare buton.</div></div></div>`,
+  init:()=>{let db=ARH15.map(r=>r.slice()),ix=0,mode="view",crit=null;const xf=$("#xf"),xc=$("#xc"),xi=$("#xi");
+   xf.innerHTML=HEAD.map((h,j)=>`<div class="r"><label>${h}:</label><input data-j="${j}"></div>`).join("");const ins=[...xf.querySelectorAll("input")];
+   const show=()=>{if(mode!=="view")return;const r=db[ix]||[];ins.forEach((x,j)=>x.value=r[j]??"");xc.textContent=db.length?`${ix+1} din ${db.length}`:"0 din 0"};
+   const match=r=>!crit||crit.every(([j,v])=>{const c=String(r[j]),m=v.match(/^([<>]=?|=)?\s*(.*)$/);if(m[1]&&!isNaN(+m[2])&&!isNaN(+c)){const a=+c,b=+m[2];return{">":a>b,"<":a<b,">=":a>=b,"<=":a<=b,"=":a==b}[m[1]]}return c.toLowerCase().startsWith(v.toLowerCase())});
+   const find=d=>{for(let k=1;k<=db.length;k++){const n=ix+d*k;if(n<0||n>=db.length)break;if(match(db[n])){ix=n;return true}}return false};
+   $$(".xl .bs button").forEach(b=>b.onclick=()=>{$$(".xl .bs button").forEach(x=>x.classList.remove("act"));b.classList.add("act");const k=b.dataset.b;
+    if(k==="next"||k==="prev"){if(mode==="crit"){crit=ins.map((x,j)=>[j,x.value.trim()]).filter(p=>p[1]);mode="view";ix=k==="next"?-1:db.length}const ok=find(k==="next"?1:-1);if(ix<0||ix>=db.length)ix=0;show();xi.innerHTML=ok?`<b>${b.textContent}</b> încarcă înregistrarea ${k==="next"?"următoare":"precedentă"}${crit?" care satisface <b>criteriile</b>":""}.`:`Nu mai există înregistrări${crit?" care să satisfacă criteriile":""} în această direcție.`}
+    else if(k==="crit"){mode="crit";ins.forEach(x=>x.value="");xc.textContent="Criterii";xi.innerHTML="<b>Criterii</b>: scrie condiția (ex.: <b>Medic</b> sau <b>&gt;5</b>), apoi <b>Caută următoarea</b>. Textul se caută după <b>început</b>."}
+    else if(k==="new"){mode="new";ins.forEach(x=>x.value="");ins[0].value=db.length+1;xc.textContent="Înregistrare nouă";ins[1].focus();xi.innerHTML="<b>Nou</b>: completează casetele și apasă <kbd>Enter</kbd>. Înregistrarea se adaugă la sfârșitul listei."}
+    else if(k==="del"){if(!db.length)return;const d=db.splice(ix,1)[0];if(ix>=db.length)ix=db.length-1;mode="view";show();xi.innerHTML=`<b>Ștergere</b>: „${d[1]} ${d[2]}” a fost ștearsă <b>irevocabil</b>. Restabilește NU o mai aduce înapoi!`}
+    else if(k==="res"){mode="view";show();xi.innerHTML="<b>Restabilește</b> anulează modificările <b>încă nesalvate</b> (înainte de Enter)."}
+    else{crit=null;mode="view";ix=0;show();xi.innerHTML="<b>Închide</b>: formularul se închide, iar modificările rămân în listă."}});
+   xf.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const r=ins.map((x,j)=>j===0||j===8?(+x.value||x.value):x.value);
+    if(mode==="new"){if(!r[1]){xi.textContent="Completează cel puțin Numele.";return}db.push(r);ix=db.length-1;mode="view";show();xi.innerHTML=`✅ „${r[1]} ${r[2]}” a fost adăugată la sfârșitul listei.`;beep(988,.1)}
+    else if(mode==="view"){db[ix]=r;show();xi.innerHTML="✏️ <b>Editare</b> salvată cu <kbd>Enter</kbd>."}else $('[data-b="next"]').click()});show()}},
+ stageStep({min:13,title:"Stagiul în arhivă: comenzile șefului",lead:"Deschide fișierul variantei tale din Classroom. Lucrează <b>numai prin formularul de date</b>. Foaia „Raport” îți arată singură ce ai terminat.",side:"Ai terminat? Ajută colegul de echipă: explică-i, nu face în locul lui.",
+  c:{A:["🔎 <b>Caută</b> (Criterii): Meseria visată = <b>Medic</b>. Câte înregistrări? → Raport","➕ <b>Adaugă</b>: 16 · Bejan Mihai · 9B · Informatica · Robotica · Colegiu · Programator · 3 · Tester software","➕ <b>Adaugă</b>: 17 · Lupu Ecaterina · 9A · Limba română · Teatrul · Liceu · Actriță · 2 · Actriță","✏️ <b>Modifică</b>: Spînu Alexandru → Ocupația azi = <b>Pilot</b>","🗑️ <b>Șterge</b> dublura (un absolvent apare de două ori)","🚀 Criterii: Ore sport <b>&gt;5</b>; Clasa 9B + Liceu → Raport"],
+     B:["🔎 <b>Caută</b> (Criterii): Meseria visată = <b>Medic</b>. Câte înregistrări? → Raport","➕ <b>Adaugă</b>: 16 · Lozan Petru · 9B · Fizica · Robotica · Liceu · Inginer · 4 · Inginer energetician","➕ <b>Adaugă</b>: 17 · Ceban Doina · 9A · Biologia · Voluntariatul · Colegiu · Psihologă · 3 · Psihologă școlară","✏️ <b>Modifică</b>: Negru Cristian → Ocupația azi = <b>Inginer la agenția spațială</b>","🗑️ <b>Șterge</b> dublura (un absolvent apare de două ori)","🚀 Criterii: Ore sport <b>&gt;5</b>; Clasa 9B + Liceu → Raport"]}}),
+ deptStep({min:8,work:5,title:"Ședința departamentelor: lucrăm în BD grupei",lead:"Fiecare echipă are un <b>integrator</b>, singurul care lucrează în foaia Google a grupei. Ceilalți îl ajută și pregătesc raportul.",links:()=>link(G().sheet,"BD grupei "+gsel.value,"📊"),
+  d:[["🔍","VERIFICARE","#5ef2ff","Numărați <b>câmpurile</b> și <b>înregistrările</b>. Verificați regulile: antetul pe primul rând, fără rânduri goale, „ore de sport” doar numere.<br><i>Raport: „BD are … câmpuri, … înregistrări, … probleme.”</i>"],["➕","ÎNREGISTRĂRI","#9dff6a","<b>Inserați</b> prin formular înregistrările lipsă: colegii absenți (cu acordul lor) sau profesorul ca „membru de onoare” (întrebați-l!)."],["✏️","CORECTURI","#b18cff","Întrebați clasa cine a greșit ceva și <b>editați</b> celula. Numele cu majusculă, fără spații în față."],["🗑️","CURĂȚENIE","#ff5c7a","Găsiți înregistrările <b>TEST</b> și <b>dublurile</b>. <b>Eliminați</b> rândul întreg."],["🎯","DETECTIVI","#ffc857","<b>Căutați</b> cu <kbd>Ctrl</kbd>+<kbd>F</kbd>: câți vor la <b>liceu</b>? Cine face cele mai multe ore de sport? Ce materie apare cel mai des?"],["🎨","IMAGINE","#ff4fd8","Formatați antetul, <b>Vizualizare → Înghețare → 1 rând</b>, verificați coloana „Album”. 🚀 Logo IA „Promoția 2027” pe foaia „Copertă”."]]}),
+ quizStep({lead:"5 întrebări · feedback imediat",after:"Apoi: salvează <b>Arhiva_A_NumePrenume.xlsx</b> (sau B) și încarcă-l în Classroom.",q:[["Un <b>rând</b> al listei de date se numește…",["câmp","înregistrare","formular"],1,"Rândul conține toate datele despre un obiect, adică o înregistrare."],["O <b>coloană</b> a listei se numește…",["câmp","înregistrare","foaie"],0,"Coloana este un câmp, iar numele lui este în primul rând."],["Ce buton adaugă o înregistrare nouă?",["Criterii","Nou (New)","Restabilește"],1,"Nou golește casetele pentru o înregistrare nouă, care se salvează cu Enter."],["Care regulă este corectă pentru o listă?",["Între antet și date lăsăm un rând gol","O coloană conține date de același tip","Datele încep cu un spațiu"],1,"În aceeași coloană punem date de același tip."],["Cum găsești în formular absolvenții din clasa 9B?",["Criterii → Clasa = 9B → Caută următoarea","Ștergere → 9B","Închide → 9B"],0,"Criterii stabilește condiția, iar Caută următoarea parcurge doar înregistrările potrivite."]]}),
+ msgStep({id:"02",t:"Mesajul 2",phase:"Extindere",min:3,title:"Încă un mesaj de la director…",lead:"Legătura cu lecția următoare: BD-SORTARE.",text:MSG1b,
+  after:()=>`<div class="box" style="margin-top:16px"><h3>🏠 TEMA: AVATARUL „EU PESTE 10 ANI”</h3><ol><li>Generează cu o IA gratuită (Copilot, Gemini…) un desen în stil cartoon: <i>„adolescent care peste 10 ani lucrează ca [meseria visată]”</i>. <b>Fără</b> fotografia ta reală.</li><li>Deschide din nou formularul → <b>Editează răspunsul</b> → încarcă imaginea la „Avatar”.</li><li>În BD grupei găsește-ți rândul (<kbd>Ctrl</kbd>+<kbd>F</kbd>) și scrie în coloana <b>„Album”</b>:<br><code>=IMAGE("https://lh3.googleusercontent.com/d/"&amp;REGEXEXTRACT(M5;"[-\\w]{25,}"))</code><br><span class="note">M5 = celula cu linkul tău (coloana „Avatar”). Dacă apare eroare, înlocuiește „;” cu „,”.</span></li></ol><div class="row">${link(CONFIG.CLASSROOM[CL()],"Tema în Classroom","🎓")}</div></div>`})
+]};
+
+/* ═══════════════════════ LECȚIA 2 · BD-SORTARE ═══════════════════════ */
+const MSG2=`Bună dimineața, angajați!
+
+Am primit primele avatare: arată fantastic!
+
+Azi avem o comandă urgentă de la tipografia albumului:
+ ► lista promoției în ORDINE ALFABETICĂ;
+ ► „TOPUL SPORTIVILOR”: de la cele mai multe ore de sport la cele mai puține;
+ ► lista PE CLASE, iar în fiecare clasă, alfabetic.
+
+Regula biroului: nimeni nu mută rândurile de mână.
+Excel trebuie să facă asta pentru voi. Afla-veți azi cum.`;
+const MSG2b=`Comanda pentru tipografie este gata. Mulțumesc!
+
+Dar inspectorul a sunat: „Nu vreau toată lista. Arătați-mi DOAR sportivii. DOAR viitorii liceeni. DOAR viitorii IT-iști.”
+
+A sorta nu mai ajunge: trebuie să SELECTĂM.
+
+Și încă ceva: la lecția viitoare cele 6 grupe devin O SINGURĂ promoție.
+Pregătiți-vă pentru ceremonia unirii!`;
+const SITU=[["Diploma de excelență: cine are cele mai multe ore de sport?","Ore sport/săpt.","descendent"],["Catalogul pentru diriginte","Nume","ascendent (A→Z)"],["Lista pe clase pentru festivitate","Clasa, apoi Nume","ascendent, 2 chei"],["Cine învață de cel mai puțin timp la noi?","Câți ani în școală","ascendent"],["Cartea de oaspeți de la Z la A","Nume","descendent (Z→A)"]];
+const L2={id:"sortare",code:"BD-02",title:"BD-SORTARE",nr:"1.11",date:"09.12",ic:"🧲",color:"var(--c2)",sub:"Sortarea înregistrărilor: cheie, ordine ascendentă și descendentă",
+steps:[
+ msgStep({id:"03",t:"Mesajul",phase:"Evocare",min:3,timer:180,title:"Comandă urgentă pentru album",lead:"Directorul are o cerere nouă.",text:MSG2}),
+ {t:"Provocarea manuală",phase:"Evocare",min:5,html:()=>`<span class="badge">Evocare · 5 min</span><h2 class="tt">Provocarea: sortează de mână!</h2><p class="lead">Un voluntar aranjează cartonașele <b>în ordine alfabetică</b> (trage cu degetul sau folosește săgețile). Clasa cronometrează.</p>
+  <div class="g2"><div><div class="cards" id="cards"></div></div><div class="box" style="text-align:center"><div class="big" id="mt">00.0</div><div class="row" style="justify-content:center"><button class="btn fill" id="mgo">▶ Start</button><button class="btn" id="mchk">✓ Verifică</button><button class="btn" id="mxl">⚡ Excel</button></div><p class="note" id="mres">8 înregistrări… Dar dacă ar fi 114, câte are promoția întreagă?</p></div></div>`,
+  init:()=>{const names=ARH16.slice(0,8).map(r=>r[1]+" "+r[2]);let t0=0,ti=null;const list=$("#cards");
+   const render=arr=>{list.innerHTML=arr.map(n=>`<div class="ncard" data-n="${n}"><span class="h">⋮⋮</span>${n}<span class="ar"><button data-m="-1">▲</button><button data-m="1">▼</button></span></div>`).join("");$$(".ncard .ar button").forEach(b=>b.onclick=e=>{e.stopPropagation();const c=b.closest(".ncard"),m=+b.dataset.m;if(m<0&&c.previousElementSibling)list.insertBefore(c,c.previousElementSibling);if(m>0&&c.nextElementSibling)list.insertBefore(c.nextElementSibling,c)})};
+   render(names.slice().sort(()=>Math.random()-.5));try{Sortable.create(list,{animation:180,ghostClass:"ghost"})}catch(e){}
+   const cur=()=>$$(".ncard").map(c=>c.dataset.n);
+   $("#mgo").onclick=()=>{t0=Date.now();clearInterval(ti);ti=setInterval(()=>$("#mt").textContent=((Date.now()-t0)/1000).toFixed(1),100)};
+   $("#mchk").onclick=()=>{const a=cur(),s=a.slice().sort(cmp);let ok=0;$$(".ncard").forEach((c,i)=>{const g=a[i]===s[i];c.classList.toggle("good",g);ok+=g});if(ok===a.length){clearInterval(ti);beep(988,.2);$("#mres").innerHTML=`✅ Corect în <b>${$("#mt").textContent} s</b>. Acum apasă „⚡ Excel”.`}else{beep(220,.2);$("#mres").textContent=`${ok} din ${a.length} la locul lor. Continuă!`}};
+   $("#mxl").onclick=()=>{const s=cur().sort(cmp);const first={};$$(".ncard").forEach(c=>first[c.dataset.n]=c.getBoundingClientRect().top);render(s);$$(".ncard").forEach(c=>{const d=first[c.dataset.n]-c.getBoundingClientRect().top;c.style.transform=`translateY(${d}px)`;c.classList.add("good");requestAnimationFrame(()=>{c.style.transition="transform .6s cubic-bezier(.3,1.3,.5,1)";c.style.transform=""})});clearInterval(ti);$("#mt").textContent="0.01";$("#mres").innerHTML="⚡ Excel: <b>Date → Sortare</b> face asta în sutimi de secundă, la 8 sau la 8000 de înregistrări. Operația se numește <b>SORTARE</b>.";beep(1320,.15)}}},
+ {t:"Termenii-cheie",phase:"Realizarea sensului",min:3,html:()=>`<span class="badge">Realizarea sensului · 3 min</span><h2 class="tt">Termenii-cheie ai sortării</h2><p class="lead">Întoarceți fiecare cartonaș și citiți exemplul.</p><div class="g3" id="flips"></div>`,
+  init:()=>{[["🧲","SORTARE","Rearanjarea înregistrărilor după valorile unuia sau ale mai multor câmpuri."],["🔑","CHEIE DE SORTARE","Câmpul după care se ordonează (ex.: Nume). Excel acceptă mai multe chei, pe niveluri."],["⬆️","ORDINE ASCENDENTĂ","Numere: de la mic la mare · Text: A→Z · Date calendaristice: cronologic."],["⬇️","ORDINE DESCENDENTĂ","Exact invers: de la mare la mic, Z→A. Celulele goale rămân tot la sfârșit."],["🪜","MAI MULTE CHEI","Întâi după cheia 1, iar unde valorile coincid, după cheia 2 (ex.: Clasa, apoi Nume)."],["⚠️","ATENȚIE","Sortarea mută rândul ÎNTREG. Nu selecta o singură coloană, altfel datele se amestecă!"]].forEach(f=>{const d=document.createElement("div");d.className="flip";d.innerHTML=`<div class="in"><div class="face front"><div class="e">${f[0]}</div>${f[1]}</div><div class="face back y"><b>${f[1]}</b>${f[2]}</div></div>`;d.onclick=()=>{d.classList.toggle("open");beep(700,.08)};$("#flips").appendChild(d)})}},
+ {t:"Sortatorul",phase:"Realizarea sensului",min:5,html:()=>`<span class="badge">Realizarea sensului · 5 min</span><h2 class="tt">Sortatorul: fereastra Date → Sortare</h2><p class="lead">Alege cheile și ordinea ca în Excel 2019, apoi apasă OK. Urmărește cum se mută rândurile întregi.</p>
+  <div class="g2" style="grid-template-columns:minmax(300px,420px) 1fr"><div><div class="xl"><div class="t"><span>Sortare</span><span>✕</span></div><div style="padding:12px"><div class="row" style="gap:6px;margin-bottom:10px"><button id="addL">+ Adăugare nivel</button><button id="delL">✕ Ștergere nivel</button><label style="margin-left:auto"><input type="checkbox" checked disabled> Datele mele au anteturi</label></div><div class="lvl" style="font-weight:600"><span></span><span>Coloană</span><span>Ordine</span><span></span></div><div id="lvls"></div><div style="text-align:right;margin-top:10px"><button id="sOK" style="min-width:80px">OK</button> <button id="sRes">Ordinea inițială</button></div></div></div><div class="info" id="sinf">Exemplu: Clasa (A→Z), apoi Nume (A→Z).</div></div><div style="overflow:auto">${tableHTML(ARH16,{id:"stbl"})}</div></div>`,
+  init:()=>{let L=[{c:1,d:1}];const fields=HEAD.map((h,j)=>`<option value="${j}">${h}</option>`).join("");
+   const draw=()=>{$("#lvls").innerHTML=L.map((l,i)=>`<div class="lvl"><span>${i?"Apoi după":"Sortare după"}</span><select data-i="${i}" data-k="c">${fields}</select><select data-i="${i}" data-k="d"><option value="1">${l.c===8||l.c===0?"De la mic la mare":"De la A la Z"}</option><option value="-1">${l.c===8||l.c===0?"De la mare la mic":"De la Z la A"}</option></select><span></span></div>`).join("");$$("#lvls select").forEach(s=>{const l=L[s.dataset.i];s.value=s.dataset.k==="c"?l.c:l.d;s.onchange=()=>{l[s.dataset.k]=+s.value;draw()}})};draw();
+   $("#addL").onclick=()=>{if(L.length<3){L.push({c:2,d:1});draw()}else $("#sinf").textContent="În manual: până la trei chei de sortare."};$("#delL").onclick=()=>{if(L.length>1){L.pop();draw()}};
+   const apply=rows=>{const tb=$("#stbl tbody"),pos={};tb.querySelectorAll("tr").forEach(tr=>pos[tr.dataset.id]=tr.getBoundingClientRect().top);tb.innerHTML=rows.map(r=>`<tr data-id="${r[0]}">${r.map((v,j)=>`<td class="${L.some(l=>l.c===j)?"hl":""}">${v}</td>`).join("")}</tr>`).join("");tb.querySelectorAll("tr").forEach(tr=>{const d=pos[tr.dataset.id]-tr.getBoundingClientRect().top;tr.style.transform=`translateY(${d}px)`;requestAnimationFrame(()=>{tr.style.transition="transform .8s cubic-bezier(.3,1.2,.5,1)";tr.style.transform=""})})};
+   $("#sOK").onclick=()=>{const rows=ARH16.slice().sort((a,b)=>{for(const l of L){const r=cmp(a[l.c],b[l.c])*l.d;if(r)return r}return 0});apply(rows);beep(1100,.12);$("#sinf").innerHTML="Sortat după "+L.map((l,i)=>`<b>${HEAD[l.c]}</b> (${l.d>0?"ascendent":"descendent"})`).join(", apoi ")+". Rândurile s-au mutat <b>întregi</b>: nicio dată nu s-a pierdut."};
+   $("#sRes").onclick=()=>{apply(ARH16.slice());$("#sinf").textContent="Ordinea inițială a arhivei."}}},
+ {t:"Ce cheie alegem?",phase:"Realizarea sensului",min:3,html:()=>`<span class="badge">Realizarea sensului · 3 min</span><h2 class="tt">Ce cheie și ce ordine alegem?</h2><p class="lead">Clasa răspunde în cor, apoi verificați.</p><div id="situ"></div>`,
+  init:()=>{$("#situ").innerHTML=SITU.map((s,i)=>`<div class="box q row" style="justify-content:space-between"><b>${i+1}. ${s[0]}</b><button class="btn sm" data-i="${i}">Arată răspunsul</button><span class="fb" id="sa${i}" style="flex-basis:100%;display:none;color:var(--ok)">🔑 Cheia: ${s[1]} · ⇅ Ordinea: ${s[2]}</span></div>`).join("");$$("#situ button").forEach(b=>b.onclick=()=>{$("#sa"+b.dataset.i).style.display="block";beep(988,.1)})}},
+ stageStep({min:12,title:"Stagiul în arhivă: comenzile tipografiei",lead:"Fișierul <b>Sortare_Arhiva_A_2016.xlsx</b> (sau B) din Classroom. <b>Date → Sortare</b>. Foaia „Raport” verifică singură răspunsurile (✅/❌).",side:"Click oriunde în listă înainte de Date → Sortare. Nu selecta o singură coloană!",
+  c:{A:["✅ Cheia <b>Nume</b>, De la A la Z → cine e <b>primul</b> și cine e <b>ultimul</b>? → Raport 1–2","⭐ „Topul sportivilor”: cheia <b>Ore sport/săpt.</b>, De la mare la mic → locul 1 și locul 3 → Raport 3–4","⭐ Două chei: <b>Clasa</b> (A→Z) + Adăugare nivel: <b>Nume</b> (A→Z) → primul din 9B → Raport 5. <b>Lasă lista așa!</b>","🚀 Click dreapta pe „Arhiva” → Mutare sau copiere → ☑ Creare copie. Pe copie, 3 chei: <b>După clasa a IX-a</b> (A→Z), <b>Ore sport</b> (mare→mic), <b>Nume</b> (A→Z) → primul → Raport 6","📤 Salvează <b>Sortare_A_NumePrenume.xlsx</b> → Classroom"],
+     B:["✅ Cheia <b>Nume</b>, De la A la Z → cine e <b>primul</b> și cine e <b>ultimul</b>? → Raport 1–2","⭐ „Topul sportivilor”: cheia <b>Ore sport/săpt.</b>, De la mare la mic → locul 1 și locul 3 → Raport 3–4","⭐ Două chei: <b>Clasa</b> (A→Z) + Adăugare nivel: <b>Nume</b> (A→Z) → primul din 9B → Raport 5. <b>Lasă lista așa!</b>","🚀 Click dreapta pe „Arhiva” → Mutare sau copiere → ☑ Creare copie. Pe copie, 3 chei: <b>După clasa a IX-a</b> (A→Z), <b>Ore sport</b> (mare→mic), <b>Nume</b> (A→Z) → primul → Raport 6","📤 Salvează <b>Sortare_B_NumePrenume.xlsx</b> → Classroom"]}}),
+ deptStep({min:8,work:5,title:"Departamentele: paginile albumului",lead:"Integratorul face în BD grupei o <b>copie a foii</b> (click dreapta pe filă → Duplicare), o redenumește și o sortează: <b>Date → Sortare interval → Opțiuni avansate → ☑ Datele au un rând antet</b>. Foaia originală nu se sortează!",links:()=>link(G().sheet,"BD grupei "+gsel.value,"📊"),
+  d:[["🔤","ALFABETIC","#5ef2ff","Foaia „Album alfabetic”: cheia <b>Nume</b> A→Z, apoi <b>Prenume</b> A→Z.<br><i>Raport: primul și ultimul din grupă.</i>"],["🏆","TOPUL SPORTIVILOR","#ff4fd8","Foaia „Top sport”: <b>Ore de sport</b> Z→A (mare→mic).<br><i>Raport: podiumul (locurile 1–3).</i>"],["🎓","DRUMURI","#9dff6a","Foaia „Drumuri”: <b>Planul după clasa a IX-a</b> A→Z, apoi <b>Nume</b>.<br><i>Raport: câți la liceu, colegiu, școală profesională.</i>"],["📚","MATERII","#ffc857","Foaia „Materii”: <b>Materia preferată</b> A→Z, apoi <b>Nume</b>.<br><i>Raport: ce materie e cea mai iubită?</i>"],["⏳","VETERANII","#b18cff","Foaia „Veterani”: <b>Câți ani înveți în această școală</b> Z→A, apoi <b>Nume</b>.<br><i>Raport: cine sunt veteranii?</i>"],["💼","MESERII","#ff8f5e","Foaia „Meserii”: <b>Meseria visată</b> A→Z.<br><i>Raport: ce meserii se repetă?</i>"]]}),
+ quizStep({lead:"5 întrebări despre sortare",after:"Apoi: salvează <b>Sortare_A_NumePrenume.xlsx</b> (sau B) și încarcă-l în Classroom.",q:[["Rearanjarea înregistrărilor după valorile unui câmp se numește…",["filtrare","sortare","editare"],1,"Sortarea rearanjează înregistrările după una sau mai multe chei."],["Câmpul după care se face sortarea se numește…",["cheie de sortare","nume de foaie","formular"],0,"Cheia de sortare este o denumire de câmp din antet."],["Ordinea descendentă a numerelor 4, 10, 2 este…",["2, 4, 10","10, 4, 2","4, 10, 2"],1,"Descendent înseamnă de la mare la mic."],["Sortăm după Clasa, apoi după Nume. Ce face cheia a doua?",["Sortează doar elevii care au aceeași clasă","Șterge clasele","Sortează doar prima coloană"],0,"Cheia a doua contează doar unde valorile primei chei coincid."],["De ce NU selectăm o singură coloană înainte de sortare?",["Pentru că e mai lent","Pentru că se amestecă datele dintre rânduri","Pentru că Excel nu permite"],1,"Rândurile trebuie mutate întregi, altfel înregistrările se strică."]]}),
+ msgStep({id:"04",t:"Mesajul 3",phase:"Extindere",min:3,title:"Inspectorul a sunat…",lead:"Legătura cu lecția următoare: BD-SELECTARE și INTEGRAREA.",text:MSG2b,
+  after:()=>`<div class="box" style="margin-top:16px"><h3>🏠 TEMA</h3><ol><li>Scrie <b>2 întrebări</b> la care ar putea răspunde BD a întregii promoții (ex.: <i>„Câți colegi din toată promoția vor la liceu și fac peste 5 ore de sport?”</i>) într-un comentariu privat în Classroom. Cele mai bune le vor rezolva Detectivii.</li><li>Cine nu și-a pus încă avatarul în „Album”, o face acum.</li><li>Manual, p. 79–80: răspunde oral la întrebările 1–5.</li></ol><div class="row">${link(CONFIG.CLASSROOM[CL()],"Tema în Classroom","🎓")}</div></div>`})
+]};
+
+/* ═══════════════════════ LECȚIA 3 · BD-SELECTARE + INTEGRARE ═══════════════════════ */
+const MSG3=`Astăzi este ziua cea mare.
+
+Cele 6 grupe au lucrat separat. Acum cele 6 baze de date devin UNA SINGURĂ: BD PROMOȚIA 2027.
+
+Inspectorul nu vrea toată lista. Vrea doar ce îl interesează:
+ ► doar sportivii;
+ ► doar viitorii liceeni dintr-o clasă;
+ ► doar cei care iubesc matematica SAU informatica.
+
+Această operație se numește SELECTAREA (FILTRAREA) înregistrărilor.
+Să înceapă ceremonia unirii!`;
+const MSG3b=`MISIUNE ÎNDEPLINITĂ.
+
+În trei zile de lucru ați:
+ ► CREAT o bază de date și ați gestionat-o cu formularul;
+ ► SORTAT-o după una, două și trei chei;
+ ► UNIT 6 grupe într-o singură promoție;
+ ► SELECTAT exact ce v-a cerut inspectorul.
+
+BD Promoția 2027 va deveni albumul vostru de absolvire.
+Peste 10 ani, deschideți-l și verificați: v-ați împlinit visul?
+
+Vă mulțumesc pentru colaborare, specialiști!`;
+const DETQ=[["Inspectorul vrea absolvenții din clasa 9A.",["Clasa = 9A","Clasa = 9A SAU Clasa = 9B","Ore sport ≥ 9"],0,"O singură condiție, pe un singur câmp: filtru simplu."],["Vrea cei din 9B care merg la Liceu.",["Clasa = 9B SAU Liceu","Clasa = 9B ȘI După clasa a IX-a = Liceu","După clasa a IX-a = Liceu"],1,"Condiții pe DOUĂ câmpuri: se aplică două filtre, iar ele se unesc prin ȘI."],["Vrea cei care iubesc Matematica sau Informatica.",["Materia = Matematica ȘI Materia = Informatica","Materia = Matematica SAU Materia = Informatica","Materia începe cu M"],1,"Pe același câmp, o celulă nu poate avea două valori deodată, deci folosim SAU."],["Vrea cei care fac între 2 și 5 ore de sport.",["Ore ≥ 2 ȘI Ore ≤ 5","Ore ≥ 2 SAU Ore ≤ 5","Ore = 2"],0,"Un interval se scrie cu ȘI: ambele condiții trebuie să fie adevărate."],["Vrea cei al căror nume începe cu „M”.",["Nume este egal cu M","Nume începe cu M","Nume conține M"],1,"Filtre text → Începe cu… → M."]];
+const L3={id:"selectare",code:"BD-03",title:"BD-SELECTARE",nr:"1.12",date:"23.12",ic:"🛰️",color:"var(--c3)",sub:"Integrarea celor 6 grupe și selectarea (filtrarea) înregistrărilor",
+steps:[
+ msgStep({id:"05",t:"Mesajul",phase:"Evocare",min:2,timer:120,title:"Ziua cea mare",lead:"Mesaj de la director.",text:MSG3}),
+ {t:"Ceremonia unirii",phase:"Evocare",min:3,html:()=>`<span class="badge">Evocare · Integrare · 3 min</span><h2 class="tt">Ceremonia unirii: 6 grupe → 1 promoție</h2><p class="lead">Profesorul scrie numărul de înregistrări din fiecare BD (fără TEST), apoi apasă <b>UNEȘTE</b>.</p><div class="cer" id="cer"><svg id="cl"></svg><div class="core" id="core"><span class="note">BD PROMOȚIA</span><b id="tot">?</b><span class="note">înregistrări</span></div></div><div class="row" style="margin-top:14px"><button class="btn fill" id="uni">⚡ UNEȘTE</button><button class="btn" id="unr">↺</button>${link(CONFIG.PROMOTIA_SHEET,"BD Promoția 2027","🌐")}</div><p class="note">În spate lucrează scriptul profesorului <code>unesteGrupele()</code>: copiază înregistrările din cele 6 foi, omite TEST, adaugă câmpurile Clasa și Grupa.</p>`,
+  init:()=>{const ks=["9A-1","9A-2","9B-1","9B-2","9C-1","9C-2"],cer=$("#cer"),cols=["#5ef2ff","#5ef2ff","#ff4fd8","#ff4fd8","#9dff6a","#9dff6a"];const pos=[];
+   const place=()=>{if(!document.body.contains(cer))return;const w=cer.clientWidth,h=cer.clientHeight;ks.forEach((k,i)=>{const a=i/6*Math.PI*2-Math.PI/2;pos[i]=[w/2+Math.cos(a)*Math.min(w*.38,330),h/2+Math.sin(a)*150]});
+    $("#cl").innerHTML=pos.map(p=>`<line x1="${w/2}" y1="${h/2}" x2="${p[0]}" y2="${p[1]}" stroke="var(--line)" stroke-dasharray="4 6"/>`).join("")};
+   ks.forEach((k,i)=>{const n=document.createElement("div");n.className="node";n.style.setProperty("--nc",cols[i]);n.innerHTML=`<b>${k}</b><input type="number" min="0" max="19" value="${store.get("cnt"+k,"")}" placeholder="nr.">`;n.querySelector("input").oninput=e=>store.set("cnt"+k,e.target.value);cer.appendChild(n)});
+   const reset=()=>{place();$$(".node").forEach((n,i)=>{n.style.left=pos[i][0]+"px";n.style.top=pos[i][1]+"px";n.style.opacity=1;n.style.transform=""});$("#core").classList.remove("on");$("#tot").textContent="?"};reset();addEventListener("resize",place);
+   $("#unr").onclick=reset;
+   $("#uni").onclick=()=>{const tot=$$(".node input").reduce((s,x)=>s+(+x.value||0),0);$$(".node").forEach((n,i)=>setTimeout(()=>{n.style.left="50%";n.style.top="50%";n.style.transform="scale(.3)";n.style.opacity=0;beep(500+i*120,.2)},i*220));
+    setTimeout(()=>{$("#core").classList.add("on");let c=0;const st=Math.max(1,Math.ceil(tot/40));const iv=setInterval(()=>{c=Math.min(tot,c+st);$("#tot").textContent=c;if(c>=tot){clearInterval(iv);confetti();beep(1320,.3)}},40)},1900)}}},
+ {t:"Sita datelor",phase:"Realizarea sensului",min:3,html:()=>`<span class="badge">Realizarea sensului · 3 min</span><h2 class="tt">Sita datelor: ce este selectarea?</h2><p class="lead">Alegeți o condiție. Prin sită trec <b>doar</b> înregistrările care o satisfac; celelalte sunt <b>ascunse, nu șterse</b>.</p><div class="row" id="sc" style="margin-bottom:12px"></div><div class="sieve" id="sv"><div class="net"></div></div><div class="info" id="sinf2"><b>Selectarea (filtrarea)</b> este alegerea dintr-o BD a înregistrărilor care satisfac anumite <b>condiții de selectare</b>. În Excel: <b>Date → Filtru</b>.</div>`,
+  init:()=>{const C=[["Ore sport ≥ 5",r=>r[8]>=5],["Clasa = 9A",r=>r[3]==="9A"],["După clasa a IX-a = Liceu",r=>r[6]==="Liceu"],["Nume începe cu „M”",r=>r[1].startsWith("M")]];const sv=$("#sv");
+   const chips=ARH16.map((r,i)=>{const c=document.createElement("div");c.className="chipr";c.textContent=r[1];sv.appendChild(c);return c});
+   const lay=()=>{const w=sv.clientWidth;chips.forEach((c,i)=>{c.className="chipr";c.style.left=(12+(i%8)*(w-24)/8)+"px";c.style.top=(18+Math.floor(i/8)*40)+"px"})};lay();
+   C.forEach(([t,f])=>{const b=document.createElement("button");b.className="btn sm";b.textContent=t;b.onclick=()=>{lay();let k=0;setTimeout(()=>{const w=sv.clientWidth;chips.forEach((c,i)=>{if(f(ARH16[i])){c.classList.add("pass");c.style.top=(200+Math.floor(k/6)*40)+"px";c.style.left=(12+(k%6)*(w-24)/6)+"px";k++}else c.classList.add("stop")});$("#sinf2").innerHTML=`Condiția <b>${t}</b>: au trecut <b>${k} din 16</b> înregistrări. Celelalte ${16-k} sunt doar <b>ascunse</b>: <b>Golire filtru</b> le readuce.`;beep(900,.15)},350)};$("#sc").appendChild(b)})}},
+ {t:"Filtrul automat",phase:"Realizarea sensului",min:6,html:()=>`<span class="badge">Realizarea sensului · 6 min</span><h2 class="tt">Simulatorul: Filtru automat (AutoFilter)</h2><p class="lead">Apasă <b>▾</b> lângă numele unui câmp: bifează valori sau scrie un <b>filtru particularizat</b> cu ȘI / SAU. Ca în Excel 2019: <b>Date → Filtru</b>.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn sm" id="fclr">🧹 Golire (toate filtrele)</button><span class="status" id="fst"></span></div>${tableHTML(ARH16,{id:"ftbl",filter:true})}`,
+  init:()=>{const F={};const tb=$("#ftbl");
+   const ops={"=":(a,b)=>cmp(a,b)===0,"≠":(a,b)=>cmp(a,b)!==0,">":(a,b)=>+a>+b,"≥":(a,b)=>+a>=+b,"<":(a,b)=>+a<+b,"≤":(a,b)=>+a<=+b,"începe cu":(a,b)=>String(a).toLowerCase().startsWith(String(b).toLowerCase()),"conține":(a,b)=>String(a).toLowerCase().includes(String(b).toLowerCase())};
+   const test=(r,j)=>{const f=F[j];if(!f)return true;if(f.vals)return f.vals.has(String(r[j]));const a=ops[f.o1](r[j],f.v1);if(!f.o2||f.v2==="")return a;const b=ops[f.o2](r[j],f.v2);return f.j==="ȘI"?a&&b:a||b};
+   const run=()=>{let n=0;tb.querySelectorAll("tbody tr").forEach((tr,i)=>{const ok=Object.keys(F).every(j=>test(ARH16[i],+j));tr.style.display=ok?"":"none";n+=ok});$$("#ftbl .fbtn").forEach(b=>b.classList.toggle("act",!!F[b.dataset.f]));$("#fst").textContent=Object.keys(F).length?`S-au găsit ${n} din 16 înregistrări`:"Toate cele 16 înregistrări sunt afișate";beep(880,.06)};
+   const close=()=>$$(".fpop").forEach(p=>p.remove());
+   $$("#ftbl .fbtn").forEach(b=>b.onclick=e=>{e.stopPropagation();close();const j=+b.dataset.f,vals=[...new Set(ARH16.map(r=>String(r[j])))].sort(cmp),num=j===0||j===8,cur=F[j];
+    const p=document.createElement("div");p.className="fpop";p.onclick=e=>e.stopPropagation();
+    const opsL=(num?["=","≠",">","≥","<","≤"]:["=","≠","începe cu","conține"]).map(o=>`<option>${o}</option>`).join("");
+    p.innerHTML=`<b>${HEAD[j]}</b><h5>Bifează valorile:</h5><div class="vals">${vals.map(v=>`<label><input type="checkbox" value="${v}" ${!cur||!cur.vals||cur.vals.has(v)?"checked":""}> ${v}</label>`).join("")}</div><button data-a="v">OK (valori)</button><h5>${num?"Filtre numerice":"Filtre text"} → Filtru particularizat:</h5><select id="o1">${opsL}</select> <input id="v1" size="10"><br><label style="display:inline"><input type="radio" name="jn" value="ȘI" checked> ȘI</label> <label style="display:inline"><input type="radio" name="jn" value="SAU"> SAU</label><br><select id="o2"><option value="">(nimic)</option>${opsL}</select> <input id="v2" size="10"><br><button data-a="c">OK (particularizat)</button> <button data-a="x">Golire filtru din „${HEAD[j]}”</button>`;
+    b.parentElement.appendChild(p);
+    p.querySelector('[data-a="v"]').onclick=()=>{const s=new Set([...p.querySelectorAll(".vals input:checked")].map(x=>x.value));if(s.size===vals.length)delete F[j];else F[j]={vals:s};close();run()};
+    p.querySelector('[data-a="c"]').onclick=()=>{const v1=p.querySelector("#v1").value.trim();if(!v1)return;F[j]={o1:p.querySelector("#o1").value,v1,j:p.querySelector('[name="jn"]:checked').value,o2:p.querySelector("#o2").value,v2:p.querySelector("#v2").value.trim()};close();run()};
+    p.querySelector('[data-a="x"]').onclick=()=>{delete F[j];close();run()}});
+   document.addEventListener("click",close);$("#fclr").onclick=()=>{Object.keys(F).forEach(k=>delete F[k]);run()};run()}},
+ {t:"Detectivul",phase:"Realizarea sensului",min:3,html:()=>`<span class="badge">Realizarea sensului · 3 min</span><h2 class="tt">Detectivul: ce condiție de selectare scriem?</h2><p class="lead">ȘI = ambele condiții adevărate · SAU = cel puțin una adevărată.</p><div id="det"></div>`,
+  init:()=>{$("#det").innerHTML=DETQ.map((x,i)=>`<div class="box q"><b>🕵️ ${x[0]}</b><div class="opts">${x[1].map((t,j)=>`<button data-i="${i}" data-j="${j}">${t}</button>`).join("")}</div><div class="note" id="dx${i}"></div></div>`).join("");$$("#det .opts button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j,bx=b.parentElement;if(bx.dataset.d)return;bx.dataset.d=1;const ok=j===DETQ[i][2];b.classList.add(ok?"ok":"no");if(!ok)bx.children[DETQ[i][2]].classList.add("ok");beep(ok?988:220,.15);$("#dx"+i).textContent="💡 "+DETQ[i][3]})}},
+ stageStep({min:12,title:"Stagiul în arhivă: cererile inspectorului",lead:"Fișierul <b>Selectare_Arhiva_A_2016.xlsx</b> (sau B). Click în listă → <b>Date → Filtru</b>. După fiecare cerere: <b>Date → Golire</b>. Raportul verifică singur (✅/❌).",side:"Rândurile ascunse nu sunt șterse! Bara de stare arată „S-au găsit X din 16 înregistrări”.",
+  c:{A:["✅ Clasa = <b>9A</b> (bifează doar 9A) → câte? → Raport 1","⭐ Ore sport → Filtre numerice → <b>Mai mare sau egal cu 5</b> → Raport 2","⭐ Două câmpuri: Clasa = <b>9B</b> ȘI După clasa a IX-a = <b>Liceu</b> → Raport 3","⭐ Materia → Filtre text → Filtru particularizat: <b>este egal cu Matematica SAU este egal cu Informatica</b> → Raport 4","🚀 Nume → <b>Începe cu M</b> → Raport 5 · Ore sport <b>≥ 2 ȘI ≤ 5</b> → Raport 6","🚀 Filtru Ore sport ≥ 5 → selectează lista → <kbd>Ctrl</kbd>+<kbd>C</kbd> → foaie nouă <b>„Sportivi”</b> → A1 → <kbd>Ctrl</kbd>+<kbd>V</kbd> → sortează descendent după Ore sport","📤 Date → Golire · salvează <b>Selectare_A_NumePrenume.xlsx</b> → Classroom"],
+     B:["✅ Clasa = <b>9A</b> (bifează doar 9A) → câte? → Raport 1","⭐ Ore sport → Filtre numerice → <b>Mai mare sau egal cu 5</b> → Raport 2","⭐ Două câmpuri: Clasa = <b>9B</b> ȘI După clasa a IX-a = <b>Liceu</b> → Raport 3","⭐ Materia → Filtre text → Filtru particularizat: <b>este egal cu Matematica SAU este egal cu Informatica</b> → Raport 4","🚀 Nume → <b>Începe cu M</b> → Raport 5 · Ore sport <b>≥ 2 ȘI ≤ 5</b> → Raport 6","🚀 Filtru Ore sport ≥ 5 → selectează lista → <kbd>Ctrl</kbd>+<kbd>C</kbd> → foaie nouă <b>„Sportivi”</b> → A1 → <kbd>Ctrl</kbd>+<kbd>V</kbd> → sortează descendent după Ore sport","📤 Date → Golire · salvează <b>Selectare_B_NumePrenume.xlsx</b> → Classroom"]}}),
+ deptStep({min:9,work:6,title:"Departamentele: rapoartele pentru inspector",lead:"Fiecare echipă descarcă <b>BD Promoția 2027</b> (Fișier → Descărcare → .xlsx), selectează în Excel cu <b>Date → Filtru</b> și răspunde. Integratorul copiază înregistrările selectate într-o filă nouă a BD Promoției, cu numele departamentului.",links:()=>link(CONFIG.PROMOTIA_SHEET,"BD Promoția 2027","🌐"),
+  d:[["🎓","VIITORII LICEENI","#5ef2ff","Planul = <b>Liceu</b>. Apoi câte un filtru pe fiecare <b>Clasă</b>.<br><i>Raport: câți liceeni are fiecare clasă?</i>"],["🏆","SPORTIVII PROMOȚIEI","#ff4fd8","Ore de sport <b>≥ 5</b>, copiați-i și sortați-i descendent.<br><i>Raport: podiumul promoției.</i>"],["💻","VIITORII IT-IȘTI","#9dff6a","Materia = <b>Informatica</b> SAU Meseria visată <b>conține „program”</b> (două filtre separate, apoi comparați).<br><i>Raport: câți sunt?</i>"],["🧪","ECHIPA STEM","#ffc857","Materia preferată: bifați <b>Matematica, Fizica, Chimia, Informatica, Biologia</b>.<br><i>Raport: ce procent din promoție?</i>"],["⏳","VETERANII","#b18cff","Câți ani în școală <b>= 9</b> ȘI Clasa = clasa voastră.<br><i>Raport: veteranii clasei.</i>"],["🕵️","DETECTIVII","#ff8f5e","Rezolvați <b>2 întrebări</b> trimise de colegi ca temă (din Classroom), cu filtre complexe.<br><i>Raport: întrebarea, condiția, răspunsul.</i>"]]}),
+ quizStep({lead:"5 întrebări despre selectare",after:"Apoi: salvează <b>Selectare_A_NumePrenume.xlsx</b> (sau B) și încarcă-l în Classroom.",q:[["Alegerea înregistrărilor care satisfac anumite condiții se numește…",["sortare","selectare (filtrare)","inserare"],1,"Selectarea (filtrarea) afișează doar înregistrările care satisfac condițiile."],["Ce se întâmplă cu înregistrările care NU satisfac condiția?",["Sunt șterse","Sunt ascunse","Sunt mutate la sfârșit"],1,"Ele sunt doar ascunse; Golire le afișează din nou."],["Clasa = 9B și Liceu: cum se leagă cele două condiții?",["ȘI","SAU","nu se pot combina"],0,"Filtrele pe câmpuri diferite se aplică simultan, adică ȘI."],["Ore între 2 și 5 se scrie…",["≥2 SAU ≤5","≥2 ȘI ≤5","=2 ȘI =5"],1,"Pentru un interval, ambele condiții trebuie să fie adevărate."],["Cum revii la toate înregistrările?",["Date → Golire","Ctrl+Z de 10 ori","Ștergi foaia"],0,"Date → Golire (Afișează tot) elimină condițiile de selectare."]]}),
+ {t:"Misiune îndeplinită",phase:"Extindere",min:4,html:()=>`<span class="badge">Extindere · 4 min</span><h2 class="tt">Misiune îndeplinită</h2><div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp; director@promotia2027:~$ cat final.txt</div><pre id="pre"></pre></div>
+  <div class="row" style="margin:16px 0"><button class="btn" onclick="typeTo($('#pre'),MSG3b)">📡 Decodează</button><button class="btn" onclick="speak(MSG3b)">🔊 Ascultă</button></div>
+  <div class="cert" id="certP"><div class="kicker">BIROUL „PROMOȚIA 2027” · CERTIFICAT</div><h3>SPECIALIST ÎN BAZE DE DATE</h3><div class="nm" id="cn">Numele tău</div><p>a creat, a sortat, a integrat și a selectat înregistrările BD „Promoția 2027”<br>Informatică · clasa a IX-a · LT „Dante Alighieri” · 2026</p><p class="note">Director: Biroul „Promoția 2027” · Profesor: Godovaniuc Sergiu</p></div>
+  <div class="row" style="justify-content:center;margin-top:14px"><input id="ci" placeholder="Scrie numele și prenumele" class="chip" style="min-width:300px;font-size:16px"><button class="btn fill" onclick="window.print()">🖨 Tipărește / PDF</button></div>
+  <div class="box" style="margin-top:18px"><h3>🏠 TEMA</h3><p>Manual, p. 84: exercițiul 9 (a–h) pe propria arhivă. Bonus: propune o întrebare pentru albumul promoției, rezolvată cu sortare + selectare.</p>${link(CONFIG.CLASSROOM[CL()],"Tema în Classroom","🎓")}</div>`,
+  init:()=>{$("#ci").oninput=e=>$("#cn").textContent=e.target.value||"Numele tău";setTimeout(()=>typeTo($("#pre"),MSG3b,()=>confetti()),300)}}
+]};
+
+const LESSONS=[L1,L2,L3];
+
+/* ═══════════════════════ RUTARE ═══════════════════════ */
+function go(h){location.hash=h}
+addEventListener("hashchange",route);
+function route(){const app=$("#app"),[_,lid,si]=location.hash.split("/");const L=LESSONS.find(l=>l.id===lid);window.speechSynthesis&&speechSynthesis.cancel();clearInterval(typing);
+ if(!L){document.body.style.setProperty("--acc","var(--c1)");$("#navb").innerHTML="";app.innerHTML=homeHTML();window.scrollTo(0,0);return}
+ const i=Math.max(0,Math.min(L.steps.length-1,+si||0)),S=L.steps[i];document.body.style.setProperty("--acc",L.color);
+ let ph="",rail="";L.steps.forEach((s,k)=>{if(s.phase!==ph){ph=s.phase;rail+=`<div class="phase">${ph}</div>`}rail+=`<div class="step ${k===i?"on":""} ${k<i?"done":""}" onclick="go('#/${L.id}/${k}')"><span class="n">${k+1}</span>${s.t}</div>`});
+ app.innerHTML=`<div class="lesson"><aside class="rail"><div class="lt">${L.ic} ${L.title}</div><div class="ls">${L.code} · lecția ${L.nr} · ${L.date}<br>Grupa ${gsel.value}</div>${rail}<div class="phase">Total</div><div class="note" style="padding:0 10px">${L.steps.reduce((a,s)=>a+s.min,0)} min</div></aside><section class="stage fade" id="stage">${S.html()}</section></div>`;
+ S.init&&S.init();window.scrollTo(0,0);
+ $("#navb").innerHTML=`${i>0?`<button class="btn" onclick="go('#/${L.id}/${i-1}')">←</button>`:""}<button class="btn" onclick="go('#/')">⌂</button>${i<L.steps.length-1?`<button class="btn fill" onclick="go('#/${L.id}/${i+1}')">${L.steps[i+1].t} →</button>`:""}`}
+function homeHTML(){const g=G();return `<div class="home fade"><div class="hero"><div class="kicker">// Informatică · clasa a IX-a · Calcul tabelar · Capitolul „Baze de date”</div><h1><span class="glitch g">PROMOȚIA 2027</span></h1><p>Biroul Bazelor de Date angajează 3 clase și 6 grupe. Misiunea: să creeze, să sorteze, să unească și să selecteze baza de date a propriei promoții, care la final devine albumul de absolvire.</p></div>
+ <div class="stats"><div class="stat"><b data-n="3">0</b><span>CLASE</span></div><div class="stat"><b data-n="6">0</b><span>GRUPE</span></div><div class="stat"><b data-n="3">0</b><span>MISIUNI</span></div><div class="stat"><b data-n="114">0</b><span>ÎNREGISTRĂRI MAX.</span></div></div>
+ <div class="missions">${LESSONS.map((L,k)=>`<div class="mcard" style="--mc:${L.color}" onclick="go('#/${L.id}/0')"><div class="ic">${L.ic}</div><div class="code">${L.code} · LECȚIA ${L.nr} · ${L.date}</div><h2>${L.title}${k===2?" <span style='font-size:16px'>+ INTEGRARE</span>":""}</h2><p>${L.sub}</p><div class="meta">${[...new Set(L.steps.map(s=>s.phase))].map(p=>`<span class="tagx">${p}</span>`).join("")}<span class="tagx">${L.steps.length} pași · 45 min</span></div><div class="go">▶ LANSEAZĂ MISIUNEA</div></div>`).join("")}</div>
+ <div class="panelrow"><div class="box"><h3>// GRUPA ${gsel.value} · LINKURI</h3><div class="links">${link(g.form,"Fișa de angajat","📝")}${link(g.sheet,"BD grupei","📊")}${link(CONFIG.PROMOTIA_SHEET,"BD Promoția 2027","🌐")}${link(CONFIG.CLASSROOM[CL()],"Classroom "+CL(),"🎓")}</div><p class="note">Schimbă grupa din colțul de sus. Pagina o reține pe acest calculator.</p></div>
+ <div class="box"><h3>// SCURTĂTURI</h3><p class="note"><kbd>←</kbd> <kbd>→</kbd> pașii lecției · <kbd>Esc</kbd> Centrul de comandă · <kbd>T</kbd> cronometru pornit/oprit · <kbd>F11</kbd> ecran complet · ☀ mod proiector</p><p class="note">Fișierele de lucru (Arhiva A/B), fișele și proiectele didactice sunt în Google Classroom.</p></div></div></div>`}
+document.addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const[_,lid,si]=location.hash.split("/");const L=LESSONS.find(l=>l.id===lid);
+ if(e.key==="Escape")go("#/");if(e.key.toLowerCase()==="t")toggleTimer();if(!L)return;const i=+si||0;if(e.key==="ArrowRight"&&i<L.steps.length-1)go(`#/${L.id}/${i+1}`);if(e.key==="ArrowLeft"&&i>0)go(`#/${L.id}/${i-1}`)});
+const obs=new MutationObserver(()=>{$$(".stat b[data-n]").forEach(b=>{if(b.dataset.done)return;b.dataset.done=1;const n=+b.dataset.n;let c=0;const iv=setInterval(()=>{c+=Math.ceil(n/30);if(c>=n){c=n;clearInterval(iv)}b.textContent=c},30)})});obs.observe($("#app"),{childList:true,subtree:true});
+
+/* ═══════════════════════ ACCES ═══════════════════════ */
+const norm=c=>String(c||"").toUpperCase().replace(/\s+/g,"");
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function tryOpen(code,it){const enc=new TextEncoder();const base=await crypto.subtle.importKey("raw",enc.encode(norm(code)),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(it.salt),iterations:VAULT.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(it.iv)},key,b64(it.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function unlock(code){if(!code||!window.crypto||!crypto.subtle)return false;
+ const res=await Promise.all(VAULT.items.map(it=>tryOpen(code,it).catch(()=>null)));const d=res.find(Boolean);if(!d)return false;
+ ROLE=d.role;CONFIG={GRUPE:d.grupe,PROMOTIA_SHEET:d.promotia||"",CLASSROOM:d.classroom||{}};
+ try{sessionStorage.setItem("p27",norm(code))}catch(e){}return true}
+function enter(){$("#lock").classList.add("gone");document.body.classList.remove("locked");initGroups();route();setTimeout(()=>{const l=$("#lock");if(l)l.style.display="none"},700)}
+$("#logout").onclick=()=>{try{sessionStorage.removeItem("p27")}catch(e){}location.hash="#/";location.reload()};
+(async()=>{let c=null;try{c=sessionStorage.getItem("p27")}catch(e){}
+ if(c&&await unlock(c)){enter();return}
+ document.body.classList.add("locked");const inp=$("#lk-in"),msg=$("#lk-msg"),box=$("#lk-box");setTimeout(()=>inp.focus(),300);
+ const go2=async()=>{msg.textContent="⟳ Se verifică…";msg.className="lk-msg";const ok=await unlock(inp.value);
+  if(ok){msg.textContent=ROLE==="profesor"?"✓ Acces profesor":"✓ Acces acordat · Grupa "+Object.keys(CONFIG.GRUPE)[0];msg.className="lk-msg ok";beep(988,.12);setTimeout(()=>beep(1320,.18),120);setTimeout(enter,650)}
+  else{msg.textContent="✕ Cod invalid. Verifică literele și cifrele.";msg.className="lk-msg bad";box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");beep(200,.25);inp.select()}};
+ $("#lk-go").onclick=go2;$("#lk-eye").onclick=()=>{inp.type=inp.type==="password"?"text":"password";inp.focus()};inp.addEventListener("keydown",e=>{if(e.key==="Enter")go2()})})();
+</script>
+</body>
+</html>
